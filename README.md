@@ -7,6 +7,68 @@
 - `sync.ps1` — copies both into the locations Claude Code reads.
 
 
+## Distribution (GitHub Packages)
+
+Published as `@z3nt0/ai-rules` to GitHub Packages. `publishConfig.registry` pins the
+destination so a bare `npm publish` cannot reach npmjs.com.
+
+**Visibility does not inherit from the repository.** A package scoped to a personal
+account is **private on first publish**, and it stays private until someone changes
+it by hand in the package's settings. A private repository does not make the package
+private, and a public one does not make it public — the two are independent.
+
+**Making a package public is irreversible.** It cannot be made private again. Verify
+visibility on the package page after the first publish rather than assuming it.
+
+Only `install.mjs`, `AGENTS.md`, `rules/`, `skills/` and this README ship.
+`docs/`, `tests/` and `archive/` are excluded by both the `files` allowlist and
+`.npmignore` — they reference internal repositories and must never reach a registry.
+Check before publishing:
+
+    npm pack --dry-run
+
+### Publishing
+
+One-time auth (a classic PAT with `write:packages`, or the web flow):
+
+    npm login --scope=@z3nt0 --auth-type=web --registry=https://npm.pkg.github.com
+
+Then:
+
+    npm version patch      # or minor / major
+    npm publish
+
+### Installing on a new machine
+
+GitHub Packages is authenticated even for reads, so a token is needed first. Put it
+in `~/.npmrc` — never in the repository:
+
+    @z3nt0:registry=https://npm.pkg.github.com
+    //npm.pkg.github.com/:_authToken=<token with read:packages>
+
+Then:
+
+    npx @z3nt0/ai-rules
+
+The installer detects that its source is an npm cache and **copies** skills rather
+than symlinking them, since the cache is deleted afterwards and links would dangle.
+Re-run it to pick up a new version.
+
+### Working locally
+
+In this checkout the source is durable, so skills are symlinked and edits take effect
+immediately:
+
+    npm run check          # report drift, write nothing
+    npm run install:local  # deploy
+    npm test               # 16 acceptance tests
+
+### Without a token
+
+`npx github:z3nt0/ai-rules` installs straight from the repository using existing git
+credentials, with no registry token. Useful on a machine where setting up `~/.npmrc`
+is not worth it.
+
 ## How rules/ is organised
 
 Folders group rules by **what decides whether they apply**, not by topic:

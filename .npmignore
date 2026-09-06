@@ -1,0 +1,9 @@
+# package.json "files" is the allowlist; this is the denylist. Internal design docs,
+# plans, fixtures and archives must never reach a registry.
+docs/
+tests/
+archive/
+sync.ps1
+profile-snippet.ps1
+.git/
+.gitignore

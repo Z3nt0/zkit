@@ -1,0 +1,5 @@
+node_modules/
+*.tgz
+# Auth belongs in ~/.npmrc, never here.
+.npmrc.local
+*.env

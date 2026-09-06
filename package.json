@@ -1,0 +1,32 @@
+{
+  "name": "@z3nt0/ai-rules",
+  "version": "0.1.0",
+  "description": "Global engineering instruction set and installer for Claude Code and Codex",
+  "type": "module",
+  "bin": {
+    "ai-rules": "./install.mjs"
+  },
+  "files": [
+    "install.mjs",
+    "AGENTS.md",
+    "rules/",
+    "skills/",
+    "README.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Z3nt0/z-agentic.git"
+  },
+  "scripts": {
+    "test": "node --test tests/installer/install.test.mjs",
+    "check": "node install.mjs --check",
+    "install:local": "node install.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

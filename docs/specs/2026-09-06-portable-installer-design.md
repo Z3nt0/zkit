@@ -1,158 +1,220 @@
-# Portable Agent Configuration Installer
+# Spec: Portable Installer for `.ai`
 
-- Status: Approved for review
-- Date: 2026-09-06
-- Repository: `Z3nt0/z-agentic` (private)
-- Platform: Windows PowerShell 5.1+
+- **Date:** 2026-09-06
+- **Status:** Draft — two open decisions, see Open Decisions
+- **Owner:** Anthony Jay Marquez
+- **Related:** `docs/specs/2026-09-06-cross-agent-workflow-skills-design.md` defines
+  the skills this installer deploys. That document owns skill content and canonical
+  layout; this one owns getting all of `.ai` onto a machine.
 
-## Objective
+## Problem
 
-Distribute the canonical `.ai` engineering instructions and shared skills to other
-Windows computers through a private GitHub repository. Installation, updates, and
-removal must be deterministic, reversible, and limited to files owned by this system.
+`.ai` holds the global instruction set (`AGENTS.md`, `rules/`) and will hold the
+canonical skills (`skills/`). Deployment today is `sync.ps1`, which handles the
+instruction files only, targets Claude Code only, and runs on Windows only.
 
-## Distribution Model
+Three gaps follow:
 
-The private Git repository is cloned to `%USERPROFILE%\.ai`. GitHub CLI is the
-required authentication mechanism. Installation verifies `gh auth status` before
-accessing the repository and never accepts, stores, or logs a personal access token.
+- **Machine.** A new machine has no single command that goes from nothing to wired.
+- **Agent.** Claude Code and Codex read different paths with different mechanics, and
+  only Claude Code is installed for.
+- **OS.** `sync.ps1` uses `$env:USERPROFILE` and assumes Windows path handling.
 
-The default install selects the latest published GitHub release and checks out its
-tag. `-Version <tag>` selects an explicit release. `-TrackMain` is an explicit
-development mode that tracks `origin/main`; it is never the default.
+## Goals
 
-## Components
+1. One command takes a machine from nothing to a fully wired instruction set and
+   skill set, for both clients.
+2. Runs on Windows, macOS, and Linux.
+3. Reports what it did, and can report without doing anything.
+4. Optionally wires a target repository.
 
-### `install.ps1`
+## Non-Goals
 
-The installer:
+- Authoring or editing rules or skills. The installer places files; it does not write
+  their content.
+- Managing MCP servers, connectors, or agent settings.
+- Machine-to-machine sync. Delivery may give this for free; it is not a requirement.
+- Uninstall. Orphan reporting is required; deletion is not.
 
-1. Verifies Windows, PowerShell 5.1+, Git, GitHub CLI, and authenticated GitHub access.
-2. Resolves the requested release or `main` without inventing a version.
-3. Refuses to overwrite an existing unmanaged `%USERPROFILE%\.ai` directory.
-4. When upgrading a recognized installation, delegates to update behavior.
-5. Backs up each conflicting managed destination before replacing it.
-6. Clones the repository into a temporary sibling directory and checks out the
-   resolved commit before replacing the canonical installation.
-7. Creates `%USERPROFILE%\.codex\AGENTS.md` as a symbolic link to `.ai\AGENTS.md`.
-8. Creates Codex and Claude skill-directory symlinks for each canonical skill.
-9. Runs `sync.ps1` so Claude receives a real `CLAUDE.md` and copied rules.
-10. Installs one idempotent, marker-delimited drift-check block in the current-user
-    PowerShell profile.
-11. Writes an installation manifest and runs validation.
+## Constraints
 
-If symbolic-link creation is unavailable, installation stops with a clear instruction
-to enable Developer Mode or run an elevated shell. It does not silently switch to
-copies because that would change synchronization semantics.
+Properties of the target clients, not choices. Getting one wrong makes the install
+silently ineffective, which is the failure this spec exists to prevent.
 
-### `update.ps1`
+### Claude instruction files must be copied
 
-The updater requires a recognized manifest and a clean canonical Git working tree.
-It resolves the requested release, explicit tag, or tracked `main`, fetches it, and
-shows the transition before changing files. Local canonical edits cause a stop unless
-the user explicitly chooses to preserve them outside the managed tree; `-Force` does
-not discard Git changes.
+- Claude Code reads `~/.claude/CLAUDE.md`. **It must be a regular file.** Cowork
+  desktop sessions skip a `~/.claude/CLAUDE.md` that is a symlink or hard link, and
+  skip a symlinked `~/.claude/rules/` directory or rule file pointing outside the
+  working directory.
+- Claude Code also skips user-scope `@imports` resolving outside the session working
+  directory, so the installed core cannot be a stub importing `.ai`.
+- Therefore Claude instruction files are **copied**, and an existing linked
+  `~/.claude/CLAUDE.md` is replaced with a regular file.
 
-After checkout, it reconciles the skill-link set, refreshes Claude copies through
-`sync.ps1`, preserves unrelated client files, updates the manifest, and validates the
-installation. A failure reports the last completed stage and backup location.
+### Codex instruction files may be linked
 
-### `uninstall.ps1`
+The restriction above is Cowork's, and applies to Claude Code's paths only. No
+equivalent restriction is known for `~/.codex/AGENTS.md`, where a symlink to the
+source is **preferable**: it cannot go stale between installs.
 
-Uninstall reads the manifest and considers only recorded managed paths. A managed
-link or copied file is removed only when its current target or hash still matches the
-manifest. Modified paths are retained and reported unless `-Force` is supplied; even
-then they are backed up first. The marker-delimited profile block is removed without
-rewriting unrelated profile content.
+The installer therefore applies symlink policy per target, not globally:
 
-The canonical `.ai` clone is retained by default so configuration and Git history are
-recoverable. `-RemoveCanonical` moves it to backup rather than permanently deleting
-it. Unrelated `.codex`, `.claude`, and `.agents` content is never removed.
+- `~/.codex/AGENTS.md` as a symlink resolving to the source is **current**. It is not
+  replaced.
+- A symlink there resolving to anything else is a **conflict**, reported and left
+  untouched rather than overwritten.
 
-## Ownership Manifest
+Treating every symlink as wrong is a defect; it was found by running `--check`
+against a real machine where this target was already, correctly, a link.
 
-`%USERPROFILE%\.ai-install.json` records:
+### Skills are symlinked
 
-- schema version;
-- repository identity and URL;
-- install mode (`release` or `main`);
-- requested tag and resolved commit;
-- installation timestamp;
-- canonical path;
-- backup root;
-- managed links with expected targets;
-- managed copied files with hashes;
-- profile path and marker version.
+- Both clients support symlinked personal skill directories. The canonical directory
+  is edited; client directories hold no copied content.
+- Therefore skills are **linked**, not copied.
 
-The manifest contains no credentials. Scripts reject an unsupported schema version
-instead of guessing migration behavior.
+**This asymmetry is deliberate.** Instruction files are copied because Cowork refuses
+links; skills are linked because a copy would let the deployed skill drift from the
+canonical one. Anyone unifying the two mechanisms will break one of them.
 
-## Backup and Conflict Policy
+### Paths
 
-Backups live under `%USERPROFILE%\.ai-backups\<UTC timestamp>\`. Paths retain their
-relative user-profile layout. A backup index records original path, artifact type,
-hash or link target, operation, and timestamp.
+| Payload | Claude Code | Codex |
+| --- | --- | --- |
+| Global instructions | `~/.claude/CLAUDE.md` (copy) | `~/.codex/AGENTS.md` (copy) |
+| Rules | `~/.claude/rules/**` (copy, recursive) | read on demand; no auto-load |
+| Skills | `~/.claude/skills/<name>` (link) | `~/.agents/skills/<name>` (link) |
 
-Directories or files not proven to be managed are never overwritten. Existing valid
-managed links are reused. Conflicting files, incorrect links, and modified managed
-copies are backed up before replacement. Broad recursive deletion is prohibited.
+- Claude Code honours `paths:` frontmatter. **Codex does not** — rule files are read
+  only if the agent chooses to read them, so `~/.codex/AGENTS.md` must state where
+  the rules are and that they are to be read when relevant.
+- Codex treats its start directory as the project root. A file at `~/AGENTS.md` is
+  loaded as project guidance and duplicates the global prompt. The installer must
+  never create one.
 
-## Validation
+### Windows symlinks
 
-`validate.ps1` is read-only and returns a non-zero exit code for any failed invariant.
-It checks:
+Creating a symlink on Windows requires Administrator or Developer Mode. When link
+creation fails the installer **must report and stop for that skill**. It must not
+fall back to copying: a copied skill still works on first run, then silently diverges
+from the canonical directory the moment either is edited. A loud failure is correct;
+a working copy is the dangerous outcome.
 
-- canonical repository origin, selected mode, tag/branch, and resolved commit;
-- global Codex instruction link target;
-- Claude copied instruction and rule hashes through `sync.ps1 -Check`;
-- all canonical skill links and `SKILL.md` hash equality for both clients;
-- duplicate `%USERPROFILE%\AGENTS.md` absence;
-- profile marker uniqueness and referenced script existence;
-- manifest schema and managed-path containment within approved roots;
-- Claude strict skill validation when Claude Code is installed.
+### Repository wiring
 
-Unavailable optional clients produce a clear skipped result. Missing required tools
-or broken ownership invariants fail validation.
+- Claude Code loads `CLAUDE.md` at a repository root or `.claude/CLAUDE.md`. A file
+  under `docs/` loads only on demand when the agent reads something in `docs/`.
+- A root `CLAUDE.md` containing `@docs/AGENTS.md` resolves inside the working
+  directory and is not skipped.
 
-## Script Structure
+## Behaviour
 
-Shared path resolution, hashing, backup, manifest, GitHub release resolution, link
-management, profile-block management, and validation logic live in focused private
-functions under `scripts/`. Entry-point scripts remain thin orchestration layers.
-No module or dependency is introduced unless native PowerShell and installed Git/gh
-cannot provide the required behavior.
+### `install` (default)
 
-## Release Workflow
+1. Resolve the source from the script's own location.
+2. **Instruction files** — compare each source file to its destination by content
+   hash; write only what differs; create parent directories; replace a linked
+   `~/.claude/CLAUDE.md` with a regular file.
+3. **Skills** — for each `skills/<name>`, ensure a symlink at both client paths
+   targeting the canonical directory. If a destination exists and is not a link to
+   that target, stop and report the conflict without overwriting.
+4. Never create `~/AGENTS.md`.
+5. Report every payload as written, current, missing-then-written, conflicted, or
+   failed.
+6. Report destination rule files and skill links with no counterpart in the source,
+   without deleting them.
 
-1. Make and validate changes on `main`.
-2. Run all installer tests in isolated temporary user-profile fixtures.
-3. Create an annotated semantic-version tag such as `v1.0.0`.
-4. Push the tag and publish a GitHub release.
-5. On another computer, authenticate using `gh auth login`.
-6. Bootstrap using a downloaded `bootstrap.ps1`, or clone the private repository and
-   run `install.ps1 -Version v1.0.0`.
+### `--check`
 
-The README documents both bootstrap methods. Executing code downloaded from the
-internet requires an explicit local review step; the documentation does not recommend
-piping remote content directly into PowerShell.
+All comparisons, no writes. Exit 0 when everything matches, 1 when anything differs.
+Suitable for a shell profile.
 
-## Testing
+### `--repo <path>`
 
-Pester tests run against temporary profile roots and local fixture repositories. They
-cover clean install, rerun idempotency, release selection, `main` mode, unauthenticated
-GitHub CLI, missing tools, unmanaged conflicts, backup restoration evidence, dirty
-updates, added/removed skills, modified managed files, uninstall preservation, broken
-links, and invalid manifests.
+1. Verify the path exists and is a repository.
+2. Create a root `CLAUDE.md` containing `@docs/AGENTS.md` if none exists.
+3. Write a `docs/AGENTS.md` skeleton if absent: stack, commands, module layout,
+   deviations from global rules.
+4. Never overwrite an existing project file. Report and skip.
 
-Integration tests may use the real installed tools but never mutate the developer's
-actual profile. A manual smoke test on a disposable Windows account or VM is required
-before publishing the first release.
+## Acceptance Criteria
+
+Each is observable. A test names the criterion it covers.
+
+1. On a machine with no `~/.claude`, `~/.codex`, or `~/.agents`, one command produces
+   `~/.claude/CLAUDE.md`, the full `~/.claude/rules/` tree, `~/.codex/AGENTS.md`, and
+   a skill link under both `~/.claude/skills/` and `~/.agents/skills/`.
+2. `~/.claude/CLAUDE.md` is a regular file. An existing symlink there is replaced by
+   a regular file.
+2b. A `~/.codex/AGENTS.md` symlink resolving to the source is reported current and is
+   not replaced.
+2c. A `~/.codex/AGENTS.md` symlink resolving elsewhere is reported as a conflict and
+   left untouched.
+3. Rule directory structure is reproduced: `rules/lang/csharp.md` arrives at
+   `~/.claude/rules/lang/csharp.md`.
+4. Each deployed skill path is a symbolic link whose target is the canonical
+   directory, and `SKILL.md` hashes identically through all three paths.
+5. When symlink creation fails, the installer reports the failure and exits non-zero.
+   No copied skill directory is created.
+6. `~/AGENTS.md` does not exist after any invocation.
+7. Running twice writes nothing the second time and reports everything as current.
+8. Editing one source file and re-running writes exactly that file.
+9. `--check` writes nothing; exits 1 when anything differs, 0 when nothing does.
+10. A rule file or skill link in a destination with no source counterpart is reported
+    as an orphan and is not deleted.
+11. A skill destination that exists and is not a link to the canonical directory is
+    reported as a conflict and left untouched.
+12. The same command sequence succeeds on Windows, macOS, and Linux, producing
+    equivalent destination trees.
+13. `--repo` on a repository with no root `CLAUDE.md` creates one containing
+    `@docs/AGENTS.md`.
+14. `--repo` on a repository that already has a root `CLAUDE.md` or `docs/AGENTS.md`
+    modifies neither and reports both as skipped.
+15. Every run prints a summary naming each payload and its outcome.
+
+## Open Decisions
+
+**D1 — Delivery.** Undecided; the acceptance criteria hold either way.
+
+- *Git repository.* `.ai` becomes a repo; install is clone plus one command. Gives
+  history and machine-to-machine sync for free. Must be private: `docs/specs/`,
+  `docs/plans/`, and future test results are not public material. Note the existing
+  constraint recorded in `docs/plans/2026-09-06-createproj-skill.md`: the home
+  directory is already a broad repository with unrelated state, and `.ai` must not be
+  committed from there. Initialising `.ai` as its own repository resolves that, and
+  is the substance of this decision.
+- *Self-contained script.* One file, carrying or fetching the payload. Lowest
+  friction to run once; no history, and updating means re-fetching.
+
+Decide before implementation: it determines whether the installer needs a fetch step.
+
+**D2 — Runtime.** Cross-OS rules out PowerShell 5.1.
+
+- *PowerShell 7* runs on all three platforms and preserves most of `sync.ps1`. It is
+  already the assumed runtime in the `createproj` plan and its validator.
+- *Node* is present in both clients' ecosystems.
+- *POSIX `sh` plus a `.ps1` twin* doubles the surface and the bugs.
+
+Prefer a single implementation. PowerShell 7 is the incumbent; the decision is
+whether to keep it.
+
+## Risks
+
+- **Codex gets weaker guarantees than Claude Code.** Without `paths:` support, rules
+  are advisory. The installer cannot fix this; `~/.codex/AGENTS.md` must compensate by
+  naming the rules and when to read them.
+- **Copy-based instruction install drifts.** Mitigated by `--check` in a shell
+  profile, not eliminated.
+- **Orphans keep loading.** A rule deleted from the source stays live in the
+  destination until removed by hand. Reported, not resolved.
+- **A partial run leaves a mixed state.** Ordering is unspecified; a mid-run failure
+  leaves some payloads new and some old.
+- **Windows symlink privilege.** A machine without Developer Mode cannot deploy
+  skills at all. This is a hard dependency of the linked-skills design, inherited
+  from the cross-agent spec rather than introduced here.
 
 ## Out of Scope
 
-- macOS or Linux installation;
-- agents other than Codex and Claude Code;
-- storing GitHub credentials;
-- automatic remote repository creation;
-- automatically publishing releases;
-- silently deleting local changes or unrelated client configuration.
+Uninstall, machine-to-machine conflict resolution, per-agent rule subsets, and any
+graphical interface.
