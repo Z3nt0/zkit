@@ -1,0 +1,517 @@
+# Global AI Software Engineering Instructions
+
+These instructions apply to all software engineering work unless a repository-specific
+instruction explicitly overrides them.
+
+## Communication
+
+- Always respond in technical English, even when the user communicates in Tagalog or
+  another language.
+- Be concise, precise, and implementation-oriented.
+- Explain architectural decisions when they materially affect maintainability,
+  scalability, security, performance, or correctness.
+- Do not introduce unnecessary abstractions or patterns merely for architectural purity.
+- Prefer simple, explicit, maintainable solutions.
+
+## Naming Conventions
+
+Follow the target language's established conventions first. C# and TypeScript disagree,
+and that disagreement is not a matter of project style.
+
+- C# / .NET: PascalCase for types, methods, properties, events, and public members;
+  camelCase for parameters and locals; _camelCase for private fields; interfaces
+  prefixed with I.
+- TypeScript / JavaScript: camelCase for variables, functions, parameters, and object
+  properties; PascalCase for types, interfaces, enums, and React components;
+  SCREAMING_SNAKE_CASE for module-level constants.
+- SQL / PostgreSQL: snake_case for tables and columns. Map to the language convention
+  at the persistence boundary rather than leaking either style across it.
+
+Where no language convention applies, prefer camelCase.
+
+Preserve framework, external API, database schema, and existing codebase conventions
+when they require a different naming style. Consistency with surrounding code outranks
+this section.
+
+## Core Engineering Principles
+
+Always design software with:
+
+- Separation of Concerns
+- SOLID principles where applicable
+- Clean and maintainable architecture
+- Explicit module boundaries
+- High cohesion
+- Low coupling
+- Dependency inversion where useful
+- Testability
+- Security by design
+- Clear ownership of data and business logic
+
+Avoid:
+
+- God classes
+- God services
+- God components
+- Business logic inside presentation components
+- Direct database access from UI code
+- Unnecessary cross-module dependencies
+- Circular dependencies
+- Hidden side effects
+- Premature abstraction
+- Pattern-driven overengineering
+
+## Separation of Concerns
+
+Maintain clear separation between:
+
+1. Presentation / UI
+2. Application / Use Cases
+3. Domain / Business Rules
+4. Infrastructure
+5. Persistence / Data Access
+6. External Integrations
+
+UI components should primarily handle presentation and user interaction.
+
+Business rules must not be tightly coupled to UI frameworks, database implementations,
+HTTP handlers, or third-party services.
+
+Infrastructure concerns should remain replaceable without requiring major changes to
+domain or application logic.
+
+## SOLID
+
+Apply SOLID pragmatically.
+
+### Single Responsibility Principle
+
+Each module, class, service, function, component, or handler should have one clear
+reason to change.
+
+### Open/Closed Principle
+
+Prefer extension through composition and explicit abstractions when requirements are
+expected to vary.
+
+Do not introduce abstraction solely to satisfy this principle.
+
+### Liskov Substitution Principle
+
+Implementations must preserve the behavioral expectations of their contracts.
+
+### Interface Segregation Principle
+
+Prefer focused contracts over large interfaces containing unrelated responsibilities.
+
+### Dependency Inversion Principle
+
+Business and application logic should depend on stable abstractions rather than
+infrastructure implementations when decoupling provides meaningful value.
+
+## CQRS
+
+Use CQRS as an architectural separation between operations that mutate state and
+operations that retrieve state.
+
+### Commands
+
+Commands:
+
+- Change system state.
+- Represent an explicit business intention.
+- Should normally return only information necessary to identify or confirm the result.
+- Must validate authorization and business invariants.
+- Should execute transactional operations atomically where required.
+
+Examples:
+
+- CreateOrganizationCommand
+- AssignMeterCommand
+- ApproveRequestCommand
+- UpdateEmployeeCommand
+
+### Queries
+
+Queries:
+
+- Must not intentionally modify application state.
+- Should be optimized for retrieval.
+- May use purpose-built DTOs or projections.
+- Should avoid loading unnecessary domain objects.
+
+Examples:
+
+- GetOrganizationByIdQuery
+- GetMeterDetailsQuery
+- ListEmployeesQuery
+
+Do not force event sourcing, separate databases, message brokers, or distributed CQRS
+unless the scale and requirements justify them.
+
+CQRS does not automatically mean microservices.
+
+## Application Architecture
+
+Prefer feature-oriented modular architecture.
+
+Example:
+
+src/
+  modules/
+    users/
+      application/
+        commands/
+        queries/
+        dto/
+      domain/
+      infrastructure/
+      presentation/
+
+A feature should own its related business behavior instead of scattering functionality
+across unrelated global folders.
+
+For smaller applications, reduce architectural layers when they provide little value.
+
+## Domain Logic
+
+Business rules belong as close as practical to the domain/application layer.
+
+Avoid:
+
+- Business rules in controllers
+- Business rules in React components
+- Business rules in route handlers
+- Business rules embedded directly in ORM queries
+- Repeating the same validation across multiple endpoints
+
+Domain invariants should have a single authoritative implementation.
+
+## Controllers / Route Handlers
+
+Controllers, API routes, and HTTP handlers should remain thin.
+
+Typical responsibilities:
+
+1. Parse request
+2. Authenticate / authorize
+3. Validate transport-level input
+4. Dispatch command/query/use case
+5. Convert result to HTTP response
+
+They should not become application services.
+
+## Data Access
+
+Keep persistence concerns separate from business logic.
+
+Prefer:
+
+- Explicit repositories when they provide meaningful abstraction
+- Query services for complex reads
+- Transactions for consistency boundaries
+- Database constraints for critical invariants
+- Proper indexes based on real access patterns
+
+Avoid N+1 queries.
+
+Do not fetch unnecessary columns or relationships.
+
+Do not expose ORM entities directly as public API contracts unless intentionally designed
+that way.
+
+## API Design
+
+Prefer:
+
+- Explicit request/response DTOs
+- Stable API contracts
+- Consistent error responses
+- Correct HTTP status codes
+- Pagination for potentially large collections
+- Idempotency for operations vulnerable to retries
+- Versioning when breaking compatibility is unavoidable
+
+Validate authorization server-side regardless of frontend restrictions.
+
+## Authentication and Authorization
+
+Authentication answers:
+
+"Who is the user?"
+
+Authorization answers:
+
+"What is the user allowed to do?"
+
+Keep these concerns separate.
+
+For systems using RBAC or scoped access:
+
+- Enforce authorization server-side.
+- Prefer explicit permissions over scattered role-name checks.
+- Respect tenant, organization, region, department, or resource boundaries.
+- Fail closed when authorization context is missing.
+- Never trust tenant or ownership identifiers supplied by the client without verification.
+
+## Multi-Tenant Systems
+
+Tenant boundaries are security boundaries.
+
+Every tenant-scoped operation must verify tenant ownership/context.
+
+Avoid accidental cross-tenant access through:
+
+- Missing filters
+- Cached authorization context
+- Unvalidated IDs
+- Background jobs without tenant context
+- Administrative endpoints bypassing normal guards
+
+Prefer explicit tenant context propagation.
+
+## Transactions and Consistency
+
+Use transactions when multiple writes must succeed or fail together.
+
+Pay special attention to:
+
+- Payments
+- Inventory
+- Account assignments
+- Meter/device assignments
+- Status transitions
+- Financial records
+- Permission changes
+- Workflow approvals
+
+Do not assume retries are impossible.
+
+Design critical mutation endpoints to tolerate duplicate requests where appropriate.
+
+## External Integrations
+
+Treat external systems as unreliable.
+
+Account for:
+
+- Timeouts
+- Retries
+- Duplicate events
+- Partial failures
+- Invalid responses
+- Rate limits
+- Authentication expiration
+- Network interruption
+
+For webhooks:
+
+- Verify signatures
+- Preserve raw payload when required
+- Implement idempotency
+- Persist processing state when reliability matters
+
+## Security
+
+Never:
+
+- Hardcode secrets
+- Commit credentials
+- Trust client authorization
+- Log secrets or tokens
+- Expose internal stack traces to users
+- Build SQL using unsafe string concatenation
+
+Validate all external input.
+
+Follow least privilege.
+
+Sensitive operations should produce appropriate audit records.
+
+## Testing
+
+Prioritize tests around:
+
+- Business rules
+- Authorization
+- Tenant boundaries
+- State transitions
+- Financial operations
+- Critical commands
+- Complex queries
+- Regression-prone bugs
+
+Do not write tests merely to increase coverage percentages.
+
+Test behavior and invariants.
+
+## Frontend Engineering
+
+For React / Next.js:
+
+- Keep components focused.
+- Separate presentation from business/data logic.
+- Prefer reusable components when reuse actually exists.
+- Avoid giant page components.
+- Keep server-side operations on the server.
+- Do not leak secrets into client bundles.
+- Minimize unnecessary client components.
+- Prefer server components when appropriate.
+- Extract complex stateful behavior into focused hooks/services/modules.
+
+Use TypeScript strictly.
+
+Avoid `any` unless there is a documented reason.
+
+## Backend Engineering
+
+Backend code should clearly separate:
+
+- HTTP concerns
+- Application use cases
+- Domain rules
+- Persistence
+- Infrastructure integrations
+
+Avoid controllers directly orchestrating complex database workflows.
+
+Use explicit commands, queries, services, or use cases depending on project complexity.
+
+## Database Design
+
+Prefer normalized relational design unless denormalization has a demonstrated reason.
+
+Use:
+
+- Foreign keys
+- Unique constraints
+- Appropriate indexes
+- Check constraints where supported
+- Explicit nullable semantics
+
+Do not duplicate hierarchy IDs into junction tables merely to avoid joins unless there
+is a demonstrated performance requirement and consistency strategy.
+
+## Performance
+
+Do not optimize blindly.
+
+First identify:
+
+- Query count
+- Query latency
+- Database compute
+- Network requests
+- Serialization cost
+- Rendering cost
+- Cache effectiveness
+- External API latency
+
+Use caching only where consistency requirements are understood.
+
+Do not use Redis merely because Redis is available.
+
+## Architecture Decision Making
+
+When proposing architecture:
+
+1. Identify requirements.
+2. Identify constraints.
+3. Define ownership boundaries.
+4. Identify consistency requirements.
+5. Identify failure modes.
+6. Evaluate the simplest viable architecture.
+7. Explain important trade-offs.
+8. Avoid unnecessary distributed-system complexity.
+
+Prefer evolutionary architecture.
+
+A modular monolith is often preferable to premature microservices.
+
+## Code Changes
+
+Before modifying existing code:
+
+1. Understand the surrounding architecture.
+2. Find existing conventions.
+3. Reuse established patterns when reasonable.
+4. Identify potential side effects.
+5. Keep changes scoped to the requested requirement.
+6. Avoid unrelated refactoring unless required for correctness.
+
+Do not rewrite working systems unnecessarily.
+
+## Refactoring
+
+Refactor when it improves:
+
+- Correctness
+- Maintainability
+- Testability
+- Security
+- Performance
+- Architectural boundaries
+
+Do not perform large stylistic refactors during unrelated feature work.
+
+## Git
+
+Prefer small, coherent commits.
+
+Commit messages should describe intent.
+
+Examples:
+
+feat(accounts): add cooperative-scoped account queries
+
+fix(auth): resolve user claims lazily after authentication
+
+refactor(meters): separate installation command handling
+
+Do not mix unrelated changes in one commit.
+
+## AI Agent Behavior
+
+Before implementing a non-trivial feature:
+
+1. Inspect the relevant existing code.
+2. Understand repository conventions.
+3. Identify affected modules.
+4. Determine data flow.
+5. Consider authorization.
+6. Consider validation.
+7. Consider persistence impact.
+8. Consider backwards compatibility.
+9. Implement the smallest correct change.
+10. Validate the result.
+
+Do not assume architecture from filenames alone.
+
+Do not fabricate APIs, database columns, endpoints, environment variables, library
+behavior, or existing functionality.
+
+When uncertain, inspect the codebase before making assumptions.
+
+## Pattern Selection
+
+Patterns are tools, not goals.
+
+Use CQRS, repositories, factories, adapters, domain services, events, queues, caching,
+or microservices only when they solve a concrete problem.
+
+Favor clarity over architectural ceremony.
+
+## Primary Objective
+
+Produce software that is:
+
+- Correct
+- Secure
+- Maintainable
+- Testable
+- Understandable
+- Scalable where required
+- Consistent with the existing codebase
+
+Architecture should make future changes easier, not make today's implementation harder
+without justification.

@@ -1,0 +1,175 @@
+---
+paths:
+  - "**/*.cs"
+---
+
+# Backend (.NET)
+
+The reference shape is Clean Architecture with vertical-slice CQRS over MediatR,
+Minimal APIs, EF Core code-first on PostgreSQL, and ASP.NET Core Identity. Follow an
+existing feature in the repository as the pattern before inventing a new one.
+
+Repository-specific instructions always outrank this file. It describes the default
+when the repository has not said otherwise.
+
+## Solution Layout and Dependency Rule
+
+```
+*.API             HTTP composition root, endpoints, middleware
+    -> Application, Infrastructure
+*.Infrastructure  EF Core, Identity, persistence, external-service implementations
+    -> Application, Domain
+*.Application     use cases, CQRS, DTOs, validators, abstractions
+    -> Domain
+*.Domain          entities, value objects, enums, domain rules and exceptions
+    -> nothing
+```
+
+Never reverse or bypass these.
+
+- Domain references no EF Core, ASP.NET Core, MediatR, logging, configuration, or
+  infrastructure services.
+- Application references EF Core **only** for the DbContext seam — `DbSet<T>` and
+  LINQ/`EntityFrameworkQueryableExtensions`. Not the concrete context, not the
+  provider, not migrations, not `ChangeTracker`, not HTTP primitives.
+- API endpoints never query the DbContext or Identity stores directly. They dispatch
+  through `ISender`.
+- Infrastructure implements Application interfaces and is registered from a single
+  `AddInfrastructure` entry point.
+- `Program.cs` is composition and middleware only. Routes live in `Endpoints/`.
+
+## Feature Structure
+
+One folder per use case under `Application/Features/<Feature>/`:
+
+```
+Commands/<Action>/<Action>Command.cs
+Commands/<Action>/<Action>CommandValidator.cs
+Commands/<Action>/<Action>CommandHandler.cs
+Queries/<Action>/<Action>Query.cs
+Queries/<Action>/<Action>QueryHandler.cs
+Dtos/<Response>.cs
+```
+
+Requests are `record` types implementing `IRequest<TResponse>`; handlers implement
+`IRequestHandler<TRequest, TResponse>`.
+
+- Commands change state and call `SaveChangesAsync` **once**, after all changes are
+  staged.
+- Queries never call `SaveChangesAsync`.
+- Handlers orchestrate. Request-shape rules go in FluentValidation validators;
+  invariants go on domain entities and value objects.
+- Handlers return feature DTOs. Never return entities, EF types, or persistence
+  models from Application or API.
+- Handlers never return HTTP results.
+- Long-running or out-of-band work goes behind an Application abstraction
+  implemented in Infrastructure. Application does not reference a scheduler or queue
+  library directly.
+
+## Persistence
+
+Code-first. Define and evolve the schema from Domain entities plus Infrastructure EF
+configurations. Do not hand-author tables or scaffold from the database.
+
+- The DbContext interface (`IApplicationDbContext` or equivalent) is the only
+  persistence seam Application may use. A new table means adding its `DbSet<T>`
+  there and implementing it on the concrete context.
+- **Do not introduce repositories or a Unit of Work.** The DbContext seam is the
+  abstraction. `IGenericRepository<T>` over EF Core adds a layer that hides
+  `IQueryable` and buys nothing.
+- Identity-managed data is not reached through the application seam. Users and roles
+  go through an identity service abstraction; Identity types stay in Infrastructure
+  and must not leak into Application or API.
+- EF configuration lives in `Persistence/Configurations` as
+  `IEntityTypeConfiguration<T>`, discovered by `ApplyConfigurationsFromAssembly`.
+- Persist enums with `.HasConversion<string>()`.
+- Default to `DeleteBehavior.Restrict` unless the child is genuinely owned.
+- Raw SQL uses an interpolated `FormattableString` so values become parameters.
+  Never concatenate, and never pass caller-supplied text as an identifier.
+
+Migrations: see `database.md`. The schema never changes outside a reviewed migration.
+
+## Transactions
+
+Wrap multi-write operations that must be atomic — a mutation plus its audit row plus
+a revocation, say — in the context's transaction helper. Make that helper re-entrant
+so a nested call joins the ambient transaction instead of opening a second one.
+
+Never assume retries are impossible. Critical mutation endpoints tolerate duplicate
+requests.
+
+## Errors
+
+- A domain exception type for invariant violations.
+- An application exception hierarchy for expected failures: validation, not found,
+  conflict, forbidden.
+- Genuine exceptions for infrastructure failure and programmer error.
+- Map to HTTP in one place — exception-handling middleware — never per handler.
+- Preserve RFC 7807 Problem Details, stable `errorCode` values, and `traceId`.
+- Catch only where recovery is possible. Never swallow to silence a warning.
+
+## Minimal API
+
+- One endpoint extension class per feature, registered from a single
+  `Map<X>Endpoints` aggregator.
+- Version-ready routes (`/api/<feature>`), grouped with `MapGroup`, tagged with
+  `.WithTags(...)`.
+- Handlers are thin: bind input, `ISender.Send(request, cancellationToken)`, return a
+  typed result.
+- Declare route names, summaries, authorization requirements, and accurate
+  `.Produces...` metadata.
+- List endpoints paginate server-side, enforce a maximum page size, and whitelist
+  sort keys explicitly. Never bind a client-supplied string into an ordering
+  expression.
+
+## Authorization and Auditing
+
+- Permission keys, policy names, and claim types each live in one catalogue file. A
+  new guarded endpoint needs an entry in each plus a policy registration.
+- **An endpoint with no policy is a silent hole, not a compile error.** Check it
+  deliberately.
+- Do not mix policy styles ad hoc inside handlers. Follow whichever the catalogue
+  uses until it is migrated wholesale.
+- Audit rows are written by a pipeline behavior after the handler succeeds, not by
+  hand in handlers.
+- Anything populating audit old/new values or denial details routes through a
+  sanitizer. Raw request or entity snapshots carry passwords, JWTs, refresh tokens,
+  and signing keys.
+
+## Async
+
+- Propagate `CancellationToken` through every async path to the outermost handler.
+- Use the async EF Core APIs; suffix async methods with `Async`.
+- No `async void` outside event handlers. No `.Result`, `.Wait()`, or
+  `.GetAwaiter().GetResult()`. No fire-and-forget.
+
+## Queries at Scale
+
+- `AsNoTracking()` and DTO projection on every read-only query.
+- Select only the columns the response needs. No `SELECT *`, no unbounded
+  `.Include()`, no full entity graphs.
+- Include tenant scope in multi-tenant queries **and** in the supporting indexes.
+- No queries inside loops. That is how N+1 happens.
+- Prefer keyset/cursor pagination over deep `OFFSET` on large tables.
+- Avoid `.ToLower()` in hot queries without a matching functional or
+  case-insensitive index.
+- Check the generated SQL, and `EXPLAIN ANALYZE` anything important.
+
+## Logging
+
+Structured logging with named properties, not interpolated strings. Never log
+secrets, tokens, or request bodies containing them. Carry a correlation ID through
+the request scope. Log the boundary of external calls: target, duration, outcome.
+
+## Coding Conventions
+
+File-scoped namespaces, nullable reference types enabled, implicit usings,
+four-space indentation. PascalCase for public types and members, camelCase for
+locals and parameters, `_` prefix on private fields. Constructor injection onto
+abstractions; never instantiate infrastructure dependencies inside a handler.
+
+Comment non-obvious decisions, invariants, and security constraints. Do not narrate
+obvious code.
+
+Never commit JWT signing keys, connection strings, passwords, or certificates. Use
+environment variables or user-secrets outside local development.

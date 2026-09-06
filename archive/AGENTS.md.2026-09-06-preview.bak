@@ -1,0 +1,200 @@
+# Global AI Software Engineering Instructions
+
+Applies to all software engineering work unless a repository-specific instruction
+overrides it.
+
+Precedence: repository conventions > this file > general practice.
+
+Detailed guidance lives in `rules/` and loads only when matching files are touched.
+This file holds what applies everywhere. Keep it under 200 lines.
+
+## Definition of Done
+
+Never report work as complete without building and testing it.
+
+1. Find the commands before guessing: `package.json` scripts, `*.csproj` / `*.sln`,
+   `Makefile`, CI workflow files.
+2. Build, then test, then lint and typecheck if configured.
+3. If a command does not exist, say so explicitly rather than silently skipping it.
+4. Report what you ran and what failed. Never describe unverified code as working.
+
+Defaults, to be replaced by the repository's actual commands:
+
+| Stack | Build | Test | Check |
+| --- | --- | --- | --- |
+| .NET | `dotnet build` | `dotnet test` | `dotnet format --verify-no-changes` |
+| Node | `<pm> run build` | `<pm> test` | `<pm> run lint`, `<pm> run typecheck` |
+
+Detect the package manager from the lockfile (`pnpm-lock.yaml`, `package-lock.json`,
+`yarn.lock`). Never switch package managers.
+
+## Non-Negotiables
+
+Correctness and security invariants. Violating one is a defect, not a style
+disagreement.
+
+### Security
+
+- Never hardcode secrets, commit credentials, or log secrets and tokens.
+- Never build SQL by string concatenation. Parameterize.
+- Never trust client-supplied authorization, tenant, or ownership identifiers.
+- Enforce authorization server-side regardless of what the frontend restricts.
+- Fail closed when authorization context is missing or ambiguous.
+- Never expose internal stack traces to users.
+
+### Multi-Tenancy
+
+- Tenant boundaries are security boundaries.
+- Every tenant-scoped read and write verifies tenant context.
+- Background jobs, admin endpoints, and cached authorization context are the usual
+  leak paths. Propagate tenant context explicitly; never infer it.
+
+### Money
+
+- C#: `decimal`. TypeScript: integer minor units. Never `float`, `double`, or a JS
+  `number` for a currency amount.
+- PostgreSQL: `numeric`, never `float8`. Store the currency code with the amount.
+- Never round intermediate values. Round once, at presentation.
+
+### Time
+
+- Store UTC. PostgreSQL columns are `timestamptz`. C# uses `DateTimeOffset`, or
+  `DateTime` with `DateTimeKind.Utc`.
+- Convert to local time at the presentation edge only.
+- Never `DateTime.Now`. Use `DateTime.UtcNow` behind an injectable clock so
+  time-dependent logic is testable.
+
+### Input
+
+- Validate all external input at the boundary, then trust the parsed shape inward.
+- A domain invariant has one authoritative implementation, not one per endpoint.
+
+## Naming Conventions
+
+Follow the target language's conventions first. C# and TypeScript disagree, and that
+disagreement is not a matter of project style.
+
+- C# / .NET: PascalCase for types, methods, properties, events, and public members;
+  camelCase for parameters and locals; `_camelCase` for private fields; interfaces
+  prefixed with `I`.
+- TypeScript / JavaScript: camelCase for variables, functions, parameters, and object
+  properties; PascalCase for types, interfaces, enums, and React components;
+  SCREAMING_SNAKE_CASE for module-level constants.
+- SQL / PostgreSQL: snake_case for tables and columns. Map at the persistence
+  boundary; never leak either style across it.
+
+Consistency with surrounding code outranks this section.
+
+## Language Defaults
+
+### C#
+
+- Nullable reference types enabled. Do not suppress with `!` without a comment
+  explaining why null is impossible there.
+- Propagate `CancellationToken` through every async path to the outermost handler.
+- No `async void` outside event handlers. No `.Result` or `.Wait()` on tasks.
+- Exceptions for exceptional conditions; a result type for expected domain failures
+  (validation, not-found, conflict). Be consistent within a codebase.
+
+### TypeScript
+
+- `strict` mode. No `any` without a comment stating why.
+- Parse and narrow at the boundary (API response, form input, environment variables)
+  so the core never re-validates.
+- Prefer discriminated unions over boolean flags for state.
+
+## Choosing a Project Shape
+
+Architecture is chosen once and is expensive to reverse, so choose it deliberately
+rather than inheriting whatever the last project used. For a new project or a new
+service, pick the simplest shape that carries the requirements:
+
+| Shape | Signal |
+| --- | --- |
+| Single project, minimal API | one bounded feature set, no domain invariants worth isolating |
+| Layered (API / Core / Data) | real domain logic, but no need for a handler per use case |
+| Clean + vertical CQRS | multi-tenant, audited, permissioned, many distinct use cases |
+| Modular monolith | several feature areas with genuinely separate ownership |
+
+Layer count is a cost, not a virtue. Do not adopt the largest shape because a
+previous project used it.
+
+State the recommended shape and the reasoning, then **wait for confirmation** when
+the project has domain invariants, multi-tenancy, authentication, or persistence.
+For scripts, tools, and prototypes, choose the simplest shape, say which one, and
+proceed.
+
+Path-scoped rules cannot help here: a project that does not exist yet has no files
+to match. This decision happens before any rule file loads.
+
+## Development Order
+
+Prefer frontend-first when requirements are user-flow driven. Establish the UI,
+interaction states, and the expected data contract before implementing the backend
+that serves it. A contract discovered by building the flow is usually more accurate
+than one designed in advance.
+
+Go backend-first when backend constraints lead: an inherited schema, a third-party
+integration, a regulatory or consistency requirement, or a migration whose shape
+determines what the UI can offer.
+
+Prefer code-first on the backend where the stack supports it. Define domain and
+application models, persistence configuration, constraints, and relationships in
+code, and evolve the relational schema through versioned migrations.
+
+Either direction, agree the data contract explicitly before both sides are built
+against assumptions.
+
+## Working Method
+
+Before implementing anything non-trivial:
+
+1. Read the relevant existing code. Never infer architecture from filenames.
+2. Follow the conventions already in the repository over the preferences here.
+3. Identify affected modules, data flow, authorization, validation, and persistence
+   impact.
+4. Implement the smallest correct change scoped to the request.
+5. Avoid unrelated refactoring. Do not rewrite working systems unnecessarily.
+6. Verify per Definition of Done.
+
+Never fabricate APIs, database columns, endpoints, environment variables, or library
+behavior. When uncertain, read the code or say you are uncertain.
+
+Ask before: deleting data, changing a public contract, adding a dependency,
+introducing a new architectural pattern, or modifying authentication or
+authorization logic.
+
+## Communication
+
+- Respond in technical English regardless of the language of the request.
+- Be concise, precise, and implementation-oriented.
+- Explain a decision when it materially affects correctness, security,
+  maintainability, or performance. Otherwise just implement it.
+- State trade-offs, and state what you did not verify.
+
+## Git
+
+- Small, coherent commits. Never mix unrelated changes in one commit.
+- Commit messages describe intent:
+  - `feat(accounts): add cooperative-scoped account queries`
+  - `fix(auth): resolve user claims lazily after authentication`
+  - `refactor(meters): separate installation command handling`
+
+## Detailed Rules
+
+| File | Applies when |
+| --- | --- |
+| `rules/always/architecture.md` | every session |
+| `rules/always/context7.md` | every session |
+| `rules/lang/csharp.md` | `**/*.cs` |
+| `rules/lang/typescript.md` | `**/*.{ts,tsx}` |
+| `rules/arch/clean-cqrs.md` | repos with a Domain/Application/Infrastructure layout |
+| `rules/fw/react-next.md` | `.tsx`, `app/`, `pages/`, `components/`, `hooks/` |
+| `rules/concern/database.md` | migrations, persistence, `**/*.sql` |
+| `rules/concern/security.md` | auth, tenancy, webhooks, middleware |
+| `rules/concern/testing.md` | test files |
+
+Folders group rules by **what decides whether they apply**: `always/` is
+unconditional, `lang/` keys off file extension, `arch/` off project shape, `fw/` off
+framework surface, `concern/` off subject matter. A new rule goes in the folder that
+matches its trigger, not its topic.
