@@ -210,4 +210,3 @@ skill-enabled samples. Validate Claude's canonical skills directory with:
 Finally confirm both client directories are symbolic links to the canonical directory
 and that corresponding `SKILL.md` hashes match. The Claude validator does not follow
 skill symlinks, which is why validation targets the canonical parent directory.
-# z-agentic
