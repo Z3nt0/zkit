@@ -65,7 +65,7 @@ immediately:
 
 ### Without a token
 
-`npx github:z3nt0/ai-rules` installs straight from the repository using existing git
+`npx github:Z3nt0/z-agentic` installs straight from the repository using existing git
 credentials, with no registry token. Useful on a machine where setting up `~/.npmrc`
 is not worth it.
 
@@ -173,31 +173,47 @@ does not use Claude's `paths:` frontmatter as a native path-scoping mechanism.
 Start Codex from the saved repository/project rather than `%USERPROFILE%`. This gives
 instruction discovery a real Git root and prevents unrelated home-directory context
 from being treated as a project.
+
 ## Shared skills
 
-Canonical personal skills live in `%USERPROFILE%\.ai\skills\<skill>`. Do not edit a
-client installation independently.
+The four workflows use the [Agent Skills format](https://agentskills.io/specification).
+Their canonical source is `skills/<skill>/` in this checkout, normally `~/.ai/skills/`.
+The installer exposes each skill through two personal skill directories.
 
-| Client | Personal skill path | Invocation |
+| Local harness | Personal skill path used by this installer | Check discovery |
 | --- | --- | --- |
-| Codex | `%USERPROFILE%\.agents\skills\<skill>` | `$<skill>` or `/skills` |
-| Claude Code | `%USERPROFILE%\.claude\skills\<skill>` | `/<skill>` |
+| Codex, including T3 Code's Codex provider | `~/.agents/skills/<skill>` | Open `/skills` |
+| Claude Code | `~/.claude/skills/<skill>` | Look for `/<skill>` in the slash-command menu |
+| OpenCode | `~/.agents/skills/<skill>` | Run `opencode debug skill` |
+| GitHub Copilot CLI | `~/.agents/skills/<skill>` | Run `/skills list` in Copilot |
+| Gemini CLI | `~/.agents/skills/<skill>` | Run `/skills list` in Gemini |
 
-Each client path is a symbolic link to the canonical skill directory. Skill changes
-therefore do not require `sync.ps1`; restart the client only when it does not detect a
-new skill. `sync.ps1` remains responsible for Claude's copied global instructions and
-path-scoped rules.
+These paths apply to local sessions on the same machine. Gemini CLI's shared path
+is [documented by Gemini CLI](https://geminicli.com/docs/cli/skills/).
+
+`npm run install:local` links a durable checkout into both directories. Edit the
+canonical skill and reload the harness if it still shows the old version. An `npx`
+install from a package cache copies the files, so rerun that install to pick up edits.
+`sync.ps1` handles Claude's global instructions and rules. Shared skill discovery
+uses the skill folders above.
+
 ### Workflow skills
 
-| Workflow | Codex | Claude Code | Purpose |
+| Workflow | Codex and T3 skill mention | Claude Code slash command | Purpose |
 | --- | --- | --- | --- |
-| Create a repository | `$createproj <overview>` | `/createproj <overview>` | Approve, document, scaffold, and verify a new project |
-| Understand a repository | `$understandproj <task>` | `/understandproj <task>` | Produce a read-only, evidence-backed project model |
-| Review changes | `$reviewchanges <target>` | `/reviewchanges <target>` | Review one working tree, commit, range, or pull request |
+| Create a repository | `$forge <brief>` | `/forge <brief>` | Confirm the project brief, framework, architecture, and scaffold plan before creating a repo |
+| Understand a repository | `$scout <task>` | `/scout <task>` | Produce a read-only, evidence-backed project model |
+| Review changes | `$inspect <target>` | `/inspect <target>` | Review one working tree, commit, range, or pull request |
+| Implement and review | `$tango <task>` | `/tango <task>` in T3 | Have the current T3 provider implement and a second provider independently review |
 
-Invoke these from the specific saved project, not the home directory. For
-`reviewchanges`, name exactly one target. Reviews and project-understanding runs are
-read-only unless a later request separately authorizes edits.
+Start the workflow in the relevant project directory. For `inspect`, name one
+target. `scout` and `inspect` are read-only. `tango` requires T3 cross-provider
+delegation. Codex and Claude review each other's work by default.
+
+The new names replace `createproj`, `understandproj`, and `reviewchanges`.
+On other machines, install the new version and review the installer's orphan
+report for old skill directories. A local install can then be refreshed with
+**Restart agent session** in T3.
 
 ### Skill maintenance and validation
 
@@ -207,6 +223,6 @@ skill-enabled samples. Validate Claude's canonical skills directory with:
 
     claude plugin validate $HOME\.ai\skills --strict --json
 
-Finally confirm both client directories are symbolic links to the canonical directory
-and that corresponding `SKILL.md` hashes match. The Claude validator does not follow
-skill symlinks, which is why validation targets the canonical parent directory.
+For a linked install, confirm that both installed paths resolve to the canonical
+skill directory. For a copied install, compare the deployed files with the source.
+Run the relevant discovery check above after installing or moving a skill.

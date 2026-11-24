@@ -1,4 +1,4 @@
-# understandproj behavioral scenarios
+# scout behavioral scenarios
 
 ## Required behavior
 

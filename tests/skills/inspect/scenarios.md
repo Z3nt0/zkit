@@ -1,4 +1,4 @@
-# reviewchanges behavioral scenarios
+# inspect behavioral scenarios
 
 ## Required behavior
 

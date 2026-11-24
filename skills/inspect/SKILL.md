@@ -1,5 +1,5 @@
 ---
-name: reviewchanges
+name: inspect
 description: Use when reviewing a working tree, commit, commit range, or pull request for defects, regressions, security risks, architectural violations, or inadequate tests.
 ---
 

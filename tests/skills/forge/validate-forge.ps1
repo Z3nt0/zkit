@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 
-$root = Join-Path $env:USERPROFILE '.ai\skills\createproj'
+$root = Join-Path $env:USERPROFILE '.ai\skills\forge'
 $skill = Join-Path $root 'SKILL.md'
 $required = @(
     $skill,
@@ -20,8 +20,8 @@ foreach ($path in $required) {
 
 if (Test-Path -LiteralPath $skill) {
     $text = Get-Content -LiteralPath $skill -Raw
-    if ($text -notmatch '(?ms)\A---\s*\r?\nname:\s*createproj\s*\r?\ndescription:\s*(?<description>.+?)\r?\n---') {
-        $failures.Add('SKILL.md frontmatter is invalid or name is not createproj')
+    if ($text -notmatch '(?ms)\A---\s*\r?\nname:\s*forge\s*\r?\ndescription:\s*(?<description>.+?)\r?\n---') {
+        $failures.Add('SKILL.md frontmatter is invalid or name is not forge')
     }
     elseif ($Matches.description.Trim().Length -gt 1024) {
         $failures.Add('description exceeds 1024 characters')
@@ -41,8 +41,8 @@ if (Test-Path -LiteralPath $skill) {
 }
 
 $links = @(
-    (Join-Path $env:USERPROFILE '.agents\skills\createproj'),
-    (Join-Path $env:USERPROFILE '.claude\skills\createproj')
+    (Join-Path $env:USERPROFILE '.agents\skills\forge'),
+    (Join-Path $env:USERPROFILE '.claude\skills\forge')
 )
 foreach ($link in $links) {
     $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
@@ -63,4 +63,4 @@ if ($failures.Count) {
     exit 1
 }
 
-Write-Host 'createproj structure valid'
+Write-Host 'forge structure valid'

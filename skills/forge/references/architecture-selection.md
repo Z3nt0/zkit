@@ -18,5 +18,4 @@ asynchronous boundaries, authorization and tenant enforcement points, transactio
 consistency boundaries, external-system failure modes, and the cost of the chosen
 layer count.
 
-For projects with domain invariants, authentication, multi-tenancy, or persistence,
-wait for explicit architecture confirmation before scaffolding.
+Include the concrete architecture in the scaffold plan and obtain explicit confirmation before scaffolding, including for a single project or prototype.
