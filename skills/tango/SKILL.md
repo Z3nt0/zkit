@@ -18,8 +18,11 @@ Tango requires T3 Code with cross-provider task delegation and two enabled provi
    Follow the runtime's orchestration instructions. Use
    `orchestrator_capabilities` if this thread has not already fetched capabilities,
    then use the documented refresh rules.
-2. Honor a reviewer the user names. Otherwise, choose Claude when Codex leads
-   and Codex when Claude leads. For another lead provider, ask who should review.
+2. Treat ChatGPT, OpenAI, and Codex as the OpenAI/Codex provider when resolving
+   provider choices. Honor a reviewer the user names. Otherwise, choose Claude
+   when ChatGPT/Codex implements, and ChatGPT/Codex when Claude implements.
+   Resolve these names to the provider identifiers returned by capabilities.
+   For another lead provider, ask who should review.
    Verify the reviewer is a different provider with cross-provider child tasks enabled.
    If T3 delegation is unavailable, the reviewer is disabled, or the requested
    model cannot be used, report the blocker and ask how to proceed.
