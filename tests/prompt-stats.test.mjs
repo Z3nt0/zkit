@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const script = fileURLToPath(new URL('../prompt-stats.mjs', import.meta.url))
+
+function setup(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'z-agentic-prompt-test-'))
+  t.after(() => {
+    fs.rmSync(path.join(dir, 'events.jsonl'), { force: true })
+    fs.rmdirSync(dir)
+  })
+  const run = (command, input) => spawnSync(process.execPath, [script, command], {
+    env: { ...process.env, Z_AGENTIC_PROMPT_STATS_DIR: dir },
+    encoding: 'utf8',
+    input,
+  })
+  const capture = (prompt, turnId) => run('capture', JSON.stringify({
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 'fixture-session',
+    turn_id: turnId,
+    cwd: '/private/fixture-path',
+    prompt,
+  }))
+  const report = () => {
+    const result = run('report')
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  return { capture, dir, report, run }
+}
+
+test('stores known labels and counts a repeated turn once', t => {
+  const { capture, dir, report } = setup(t)
+  for (let i = 0; i < 2; i++) {
+    const result = capture('What’s next on private-fixture-feature?', 'fixture-turn')
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, '')
+  }
+  const raw = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8')
+  assert.doesNotMatch(raw, /private-fixture-feature|fixture-session|fixture-turn|fixture-path/)
+  const stats = report()
+  assert.equal(stats.turns, 1)
+  assert.equal(stats.cues["what's next"], 1)
+  assert.equal(stats.candidateSkills.next, 1)
+})
+
+test('distinguishes explicit mentions from cues and skips code or pasted cues', t => {
+  const { capture, report } = setup(t)
+  assert.equal(capture('$shape Clarify the change', 'first').status, 0)
+  assert.equal(capture(['See the excerpt', '~~~', "what's next", '~~~', '<pasted_content id="a">', 'review this diff', '</pasted_content>'].join('\n'), 'second').status, 0)
+  const stats = report()
+  assert.equal(stats.turns, 2)
+  assert.equal(stats.explicitMentions.shape, 1)
+  assert.equal(stats.unmatched, 1)
+  assert.deepEqual(stats.cues, {})
+})
+
+test('ignores malformed input and other lifecycle events', t => {
+  const { run, report } = setup(t)
+  assert.equal(run('capture', '{broken').status, 0)
+  assert.equal(run('capture', JSON.stringify({
+    hook_event_name: 'Stop',
+    prompt: "let's plan",
+  })).status, 0)
+  assert.equal(report().turns, 0)
+})
+
+test('reports available records when a line is damaged', t => {
+  const { capture, dir, report } = setup(t)
+  assert.equal(capture("Let's plan the export change", 'first').status, 0)
+  fs.appendFileSync(path.join(dir, 'events.jsonl'), '{unreadable\n')
+  const stats = report()
+  assert.equal(stats.turns, 1)
+  assert.equal(stats.candidateSkills.shape, 1)
+})
+
+test('counts separate Claude prompt submissions without a turn ID', t => {
+  const { run, report } = setup(t)
+  const event = {
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 'fixture-claude-session',
+    prompt: '/shape Clarify this feature',
+  }
+  for (let i = 0; i < 2; i++) {
+    const result = run('capture', JSON.stringify(event))
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, '')
+  }
+  const stats = report()
+  assert.equal(stats.turns, 2)
+  assert.equal(stats.explicitMentions.shape, 2)
+})

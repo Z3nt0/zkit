@@ -11,7 +11,8 @@
     "AGENTS.md",
     "rules/",
     "skills/",
-    "README.md"
+    "README.md",
+    "prompt-stats.mjs"
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
@@ -22,7 +23,7 @@
     "url": "git+https://github.com/Z3nt0/z-agentic.git"
   },
   "scripts": {
-    "test": "node --test tests/installer/install.test.mjs",
+    "test": "node --test tests/installer/install.test.mjs tests/prompt-stats.test.mjs",
     "check": "node install.mjs --check",
     "install:local": "node install.mjs"
   },
