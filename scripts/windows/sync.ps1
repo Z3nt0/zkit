@@ -15,9 +15,9 @@
 .PARAMETER Check
   Report drift and exit without writing. Exit code 1 if anything is out of date.
 .EXAMPLE
-  pwsh -File $HOME\.ai\sync.ps1
+  pwsh -File $HOME\.ai\scripts\windows\sync.ps1
 .EXAMPLE
-  pwsh -File $HOME\.ai\sync.ps1 -Check
+  pwsh -File $HOME\.ai\scripts\windows\sync.ps1 -Check
 #>
 param(
     [string]$Repo,
@@ -25,7 +25,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$src      = $PSScriptRoot
+$src      = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).ProviderPath
 $srcRules = Join-Path $src 'rules'
 
 if ($Repo) {
@@ -60,7 +60,10 @@ Get-ChildItem -LiteralPath $srcRules -Filter *.md -Recurse -File |
     }
 
 foreach ($p in $plan) {
-    $state = if (-not (Test-Path -LiteralPath $p.Dest))       { 'missing'  }
+    $isInstructionLink = $p.Label -eq 'CLAUDE.md' -and
+        (Get-Item -LiteralPath $p.Dest -Force -ErrorAction SilentlyContinue).LinkType
+    $state = if ($isInstructionLink)                           { 'outdated' }
+             elseif (-not (Test-Path -LiteralPath $p.Dest))     { 'missing'  }
              elseif ((Get-Sha $p.Source) -ne (Get-Sha $p.Dest)) { 'outdated' }
              else                                              { 'current'  }
     $p | Add-Member -NotePropertyName State -NotePropertyValue $state
@@ -97,7 +100,7 @@ if ($Check) {
 
 $claudeMd = Join-Path $destDir 'CLAUDE.md'
 New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-if ((Test-Path -LiteralPath $claudeMd) -and ((Get-Item -LiteralPath $claudeMd -Force).LinkType)) {
+if ((Get-Item -LiteralPath $claudeMd -Force -ErrorAction SilentlyContinue).LinkType) {
     Write-Warning "$claudeMd is a link. Removing so a real file is written (Cowork skips links)."
     Remove-Item -LiteralPath $claudeMd -Force
 }

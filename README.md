@@ -148,9 +148,18 @@ npm test
 npm pack --dry-run
 ```
 
-On Windows, `pwsh -File sync.ps1` syncs Claude’s copied instructions and rules.
-Use `-Repo <path>` for repository-scoped instructions or `-Check` to compare.
-In Claude Code, use `/context` to check which memory files loaded.
+From a source checkout, these helpers copy the shared instructions and rules
+into Claude Code’s user directory. They also support copying into a specific
+project’s `.claude/` directory.
+
+| Platform | Sync from the checkout | Project target | Read-only check |
+| --- | --- | --- | --- |
+| Windows | `pwsh -File scripts/windows/sync.ps1` | `-Repo <path>` | `-Check` |
+| macOS or Linux | `bash scripts/unix/sync.sh` | `--repo <path>` | `--check` |
+
+For startup drift checks, see the [PowerShell profile snippet](scripts/windows/profile-snippet.ps1)
+or the [Bash and Zsh profile snippet](scripts/unix/profile-snippet.sh). In
+Claude Code, use `/context` to see which instruction files loaded.
 
 The package is configured as `@z3nt0/zkit` on npmjs.com. Publish from a clean
 checkout of the release commit. Check that the tarball contains the installer,

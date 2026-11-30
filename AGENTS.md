@@ -3,8 +3,8 @@
 Applies to all software engineering work. Precedence: repository conventions > this
 file > general practice.
 
-Detailed guidance is in `rules/` — some always loaded, most path-scoped; see the end.
-This file holds what must apply before any of that loads. Keep it under 200 lines.
+See the `rules/` index below for scope. In zkit, `README.md` covers the installer
+and the `scripts/` helpers. Keep this file under 200 lines.
 
 ## Definition of Done
 
@@ -178,10 +178,9 @@ authorization logic.
 ## Git
 
 - Small, coherent commits. Never mix unrelated changes in one commit.
-- Commit messages describe intent:
-  - `feat(accounts): add cooperative-scoped account queries`
-  - `fix(auth): resolve user claims lazily after authentication`
-  - `refactor(meters): separate installation command handling`
+- Commit messages describe intent, e.g. `feat(accounts): add cooperative-scoped account queries`.
+- Use only the configured Git user as the commit author. Never add a `Co-authored-by` trailer for an AI model, agent, or any other identity.
+- In Bitbucket-hosted repositories only, the Git user email must be `anthony@aotsoftware.com`.
 
 ## Detailed Rules
 

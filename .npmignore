@@ -3,7 +3,6 @@
 docs/
 tests/
 archive/
-sync.ps1
-profile-snippet.ps1
+scripts/
 .git/
 .gitignore
