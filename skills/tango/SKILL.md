@@ -1,6 +1,6 @@
 ---
 name: tango
-description: Use when the user invokes Tango or explicitly requests a T3 Code task where one provider implements and a different provider independently reviews.
+description: Use when the user invokes Tango or explicitly asks for cross-provider implementation and independent review in T3 Code, such as "implement this and have Claude review the diff".
 ---
 
 # Tango

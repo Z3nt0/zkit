@@ -1,6 +1,6 @@
 ---
 name: inspect
-description: Use when reviewing a working tree, commit, commit range, or pull request for defects, regressions, security risks, architectural violations, or inadequate tests.
+description: Use when the user says "review this diff", "check this PR for bugs", or asks to review a working tree, commit, range, or pull request for defects, regressions, security risks, or test gaps.
 ---
 
 # Review Changes

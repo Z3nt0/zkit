@@ -1,6 +1,6 @@
 ---
 name: scout
-description: Use when beginning work in an existing or unfamiliar repository, when architecture and conventions must be established from evidence, or when repository documentation may have drifted from implementation.
+description: Use when the user says "walk me through this repo", "get familiar with this codebase", or asks to understand an existing repository, verify its architecture and conventions, or identify documentation drift.
 ---
 
 # Understand Project

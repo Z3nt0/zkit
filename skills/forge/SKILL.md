@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Use when the user wants to turn a project idea or brief into a new repository, bootstrap an application, or scaffold a project after choosing its stack and architecture.
+description: Use when the user says "start a new project", "scaffold a starter repo", or otherwise asks to turn a brief into a new application or repository after choosing its stack and architecture.
 ---
 
 # Forge
