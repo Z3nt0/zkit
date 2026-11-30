@@ -189,6 +189,7 @@ authorization logic.
 | --- | --- |
 | `rules/always/architecture.md` | every session |
 | `rules/always/context7.md` | every session |
+| `rules/always/imports.md` | every session. Keep imports at module top. Document strict circular-dependency exceptions. |
 | `rules/lang/csharp.md` | `**/*.cs` |
 | `rules/lang/typescript.md` | `**/*.{ts,tsx}` |
 | `rules/arch/clean-cqrs.md` | repos with a Domain/Application/Infrastructure layout |
