@@ -3,3 +3,4 @@ node_modules/
 # Auth belongs in ~/.npmrc, never here.
 .npmrc.local
 *.env
+/archive/
