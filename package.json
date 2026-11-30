@@ -1,10 +1,10 @@
 {
-  "name": "@z3nt0/ai-rules",
+  "name": "@z3nt0/zkit",
   "version": "0.1.0",
   "description": "Global engineering instruction set and installer for Claude Code and Codex",
   "type": "module",
   "bin": {
-    "ai-rules": "./install.mjs"
+    "zkit": "./install.mjs"
   },
   "files": [
     "install.mjs",
@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Z3nt0/z-agentic.git"
+    "url": "git+https://github.com/Z3nt0/zkit.git"
   },
   "scripts": {
     "test": "node --test tests/installer/install.test.mjs tests/prompt-stats.test.mjs",

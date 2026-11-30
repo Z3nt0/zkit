@@ -1,228 +1,168 @@
-# .ai — Global AI Engineering Instructions
+# zkit
 
-- `AGENTS.md` — the always-loaded core. Keep it under 200 lines.
-- `rules/*.md` — detailed guidance, path-scoped via `paths:` frontmatter. Loads only
-  when the agent touches a matching file.
-- `archive/` — previous versions.
-- `sync.ps1` — copies both into the locations Claude Code reads.
+**Prompt engineering is dead.**
 
+I got tired of teaching every new chat how I work. Ask who should have access
+before building. Run the tests and show me the results. Check the branch
+before telling me what’s next.
 
-## Distribution (GitHub Packages)
+I built zkit to write those instructions once. `AGENTS.md` sets my
+defaults, `rules/` holds guidance for specific kinds of code, and `skills/`
+gives the agent a workflow for things I ask it to do often. The installer sets
+up Codex and Claude Code and makes the skills available to compatible harnesses.
 
-Published as `@z3nt0/ai-rules` to GitHub Packages. `publishConfig.registry` pins the
-destination so a bare `npm publish` cannot reach npmjs.com.
+The prompt catcher shows me which parts of that setup I actually use. When I
+enable it, it runs in the background as I send prompts. It counts known phrases
+like “what’s next?” and explicit skill commands like `$next`. I use those counts
+to decide which skills to refine and which phrases to keep as cues. I can make
+those changes once and carry them into the next chat. The catcher stores dates
+and labels locally. Raw prompt text stays out of the records.
 
-**Visibility does not inherit from the repository.** A package scoped to a personal
-account is **private on first publish**, and it stays private until someone changes
-it by hand in the package's settings. A private repository does not make the package
-private, and a public one does not make it public — the two are independent.
+Now I can say “let’s plan granular permissions” and get to the questions that
+matter. Who can grant access? Does that grant apply to a project or to the
+whole tenant? Shape works through those decisions with me before writing a plan.
 
-**Making a package public is irreversible.** It cannot be made private again. Verify
-visibility on the package page after the first publish rather than assuming it.
+## Set up your agent
 
-Only `install.mjs`, `AGENTS.md`, `rules/`, `skills/` and this README ship.
-`docs/`, `tests/` and `archive/` are excluded by both the `files` allowlist and
-`.npmignore` — they reference internal repositories and must never reach a registry.
-Check before publishing:
+You need Node.js 18 or later and access to this private repo. Clone it
+somewhere you’ll keep it. Mine lives in `~/.ai`.
 
-    npm pack --dry-run
+```sh
+git clone https://github.com/Z3nt0/zkit.git
+cd zkit
+npm run install:local
+```
 
-### Publishing
+If you already have custom agent instructions, run `npm run check` before
+installing to see what differs. Start a fresh agent session after installing.
 
-One-time auth (a classic PAT with `write:packages`, or the web flow):
+### Using a harness
 
-    npm login --scope=@z3nt0 --auth-type=web --registry=https://npm.pkg.github.com
+The installer sets up Codex and Claude Code. Compatible harnesses can also
+discover the shared Agent Skills. Use your harness’s skill picker or command
+syntax to invoke them.
 
-Then:
+## What I type
 
-    npm version patch      # or minor / major
-    npm publish
+If I want people to switch tenants in my app, I start with:
 
-### Installing on a new machine
+> Let’s plan tenant switching.
 
-GitHub Packages is authenticated even for reads, so a token is needed first. Put it
-in `~/.npmrc` — never in the repository:
+Shape asks who can switch into which tenants. We work through the decisions
+one at a time, and it writes the implementation plan.
 
-    @z3nt0:registry=https://npm.pkg.github.com
-    //npm.pkg.github.com/:_authToken=<token with read:packages>
+If I come back to the branch a few days later, I ask:
 
-Then:
+> What’s next?
 
-    npx @z3nt0/ai-rules
+Next checks the plan against the branch and any linked PR, then gives me one
+action I can take. When I’m ready for Codex to build it, I say:
 
-The installer detects that its source is an npm cache and **copies** skills rather
-than symlinking them, since the cache is deleted afterwards and links would dangle.
-Re-run it to pick up a new version.
+> Implement the agreed plan and have Claude review the diff.
 
-### Working locally
+That’s Tango. Codex builds it, Claude reviews the diff independently, and Codex
+checks the findings.
 
-In this checkout the source is durable, so skills are symlinked and edits take effect
-immediately:
+## Pick a skill
 
-    npm run check          # report drift, write nothing
-    npm run install:local  # deploy
-    npm test               # 16 acceptance tests
+I usually describe what I want in plain English. To pick a skill directly, use
+`$shape` in Codex or `/shape` in Claude Code.
 
-### Without a token
-
-`npx github:Z3nt0/z-agentic` installs straight from the repository using existing git
-credentials, with no registry token. Useful on a machine where setting up `~/.npmrc`
-is not worth it.
-
-## How rules/ is organised
-
-Folders group rules by **what decides whether they apply**, not by topic:
-
-| Folder | Trigger |
-| --- | --- |
-| `always/` | nothing — no `paths:`, loads every session |
-| `lang/` | file extension |
-| `arch/` | project shape (globs match structural directories) |
-| `fw/` | framework surface |
-| `concern/` | subject matter |
-
-A new rule goes in the folder matching its trigger, not its subject. A rule about
-auth in React belongs in `concern/`, because what makes it load is the subject, not
-the framework.
-
-Keep `AGENTS.md` under 200 lines. When it is full, move a section into `rules/`
-rather than letting it grow — the always-on budget is what governs adherence.
-
-## Wiring
-
-Claude Code reads `CLAUDE.md`, not `AGENTS.md`.
-
-Do NOT wire this with a symlink. Cowork desktop sessions deliberately skip a
-`~/.claude/CLAUDE.md` that is a symlink or hard link, and skip user-scope `@imports`
-that resolve outside the session working directory. A symlink works in the CLI and
-silently does nothing in Cowork. Copy instead, and re-run `sync.ps1` after edits.
-
-### Global (all projects)
-
-    pwsh -File sync.ps1
-
-Copies `AGENTS.md` to `%USERPROFILE%\.claude\CLAUDE.md` and `rules\*.md` to
-`%USERPROFILE%\.claude\rules\`.
-
-### Per repository
-
-    pwsh -File sync.ps1 -Repo C:\path\to\repo
-
-Copies to `<repo>\.claude\CLAUDE.md` and `<repo>\.claude\rules\`. Project rules live
-inside the working directory, so they load in every context including Cowork. This
-is the most reliable option.
-
-### Checking for drift
-
-Because `sync.ps1` copies, the destination goes stale the moment you edit this folder
-without re-running it. To detect that without writing anything:
-
-    pwsh -File sync.ps1 -Check
-
-It reports each file as ok, STALE, or MISSING, warns about orphaned rule files left
-in the destination with no source here, and exits 1 if anything is out of date --
-suitable for a shell startup check or a scheduled task.
-
-### Catching drift automatically
-
-`profile-snippet.ps1` holds a block for your PowerShell profile. It runs `-Check` at
-shell start, stays silent when the deployed copy matches, and prints one line when it
-does not:
-
-    notepad $PROFILE     # paste the contents of profile-snippet.ps1
-
-## Verifying it loaded
-
-In a Claude Code session:
-
-- `/context` — check the list under **Memory files**. If the file is not listed, the
-  agent cannot see it.
-- `/memory` — browse and edit the memory file locations.
-
-`/memory` showing a path does not mean the file loaded. `/context` is the proof.
-
-## Maintenance
-
-- Anything that applies to every file goes in `AGENTS.md`.
-- Anything that applies to one stack, layer, or file type goes in `rules/` with a
-  `paths:` glob.
-- If `AGENTS.md` passes ~200 lines, something in it belongs in `rules/`.
-- Rules must be concrete enough to verify. "Use `decimal` for money" is a rule.
-  "High cohesion" is a value, and agents cannot check it.
-
-## Codex and repository placement
-
-Codex loads `%USERPROFILE%\.codex\AGENTS.md` plus repository `AGENTS.md` files. It
-does not use Claude's `paths:` frontmatter as a native path-scoping mechanism.
-
-- Keep universal correctness and security invariants in the root `AGENTS.md`.
-- Keep reusable detailed engineering policy in `rules/` as the canonical reference.
-  Codex should read the applicable rule when a task depends on it; Claude deploys
-  these files into `.claude\rules\` for automatic path-scoped loading.
-- Do not create Codex skills for architecture, language style, database, security,
-  infrastructure, or framework policy. These are standards, not optional workflows.
-- Use existing Codex skills for operational workflows such as documentation lookup,
-  brainstorming, planning, test-driven development, systematic debugging, review,
-  and verification. Do not duplicate those workflows in `.ai`.
-- Repository `AGENTS.md` files contain only project-specific architecture, commands,
-  conventions, constraints, and domain rules. They must not copy these global rules.
-- Do not place a second global `AGENTS.md` at `%USERPROFILE%\AGENTS.md`; when Codex
-  starts from the home directory it loads that as project guidance and duplicates the
-  global prompt.
-
-Start Codex from the saved repository/project rather than `%USERPROFILE%`. This gives
-instruction discovery a real Git root and prevents unrelated home-directory context
-from being treated as a project.
-
-## Shared skills
-
-The four workflows use the [Agent Skills format](https://agentskills.io/specification).
-Their canonical source is `skills/<skill>/` in this checkout, normally `~/.ai/skills/`.
-The installer exposes each skill through two personal skill directories.
-
-| Local harness | Personal skill path used by this installer | Check discovery |
+| Skill | Try saying | What it does |
 | --- | --- | --- |
-| Codex, including T3 Code's Codex provider | `~/.agents/skills/<skill>` | Open `/skills` |
-| Claude Code | `~/.claude/skills/<skill>` | Look for `/<skill>` in the slash-command menu |
-| OpenCode | `~/.agents/skills/<skill>` | Run `opencode debug skill` |
-| GitHub Copilot CLI | `~/.agents/skills/<skill>` | Run `/skills list` in Copilot |
-| Gemini CLI | `~/.agents/skills/<skill>` | Run `/skills list` in Gemini |
+| [`$forge`](skills/forge/SKILL.md) | “Scaffold a starter repo.” | Works through the brief, framework, and architecture with me. Scaffolds once I approve the plan. |
+| [`$scout`](skills/scout/SKILL.md) | “Walk me through this repo.” | Explains how the repo works and points me to the code. |
+| [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
+| [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature.” | Asks one question at a time, then writes a plan. |
+| [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
+| [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 
-These paths apply to local sessions on the same machine. Gemini CLI's shared path
-is [documented by Gemini CLI](https://geminicli.com/docs/cli/skills/).
+Tango needs a compatible harness with cross-provider task delegation and two
+enabled providers. See the linked skill for the supported runtime.
 
-`npm run install:local` links a durable checkout into both directories. Edit the
-canonical skill and reload the harness if it still shows the old version. An `npx`
-install from a package cache copies the files, so rerun that install to pick up edits.
-`sync.ps1` handles Claude's global instructions and rules. Shared skill discovery
-uses the skill folders above.
+## Fork it
 
-### Workflow skills
+Clone your fork and run the installer from that checkout. Start with an
+instruction you find yourself repeating.
 
-| Workflow | Codex and T3 skill mention | Claude Code slash command | Purpose |
-| --- | --- | --- | --- |
-| Create a repository | `$forge <brief>` | `/forge <brief>` | Confirm the project brief, framework, architecture, and scaffold plan before creating a repo |
-| Understand a repository | `$scout <task>` | `/scout <task>` | Produce a read-only, evidence-backed project model |
-| Review changes | `$inspect <target>` | `/inspect <target>` | Review one working tree, commit, range, or pull request |
-| Implement and review | `$tango <task>` | `/tango <task>` in T3 | Have the current T3 provider implement and a second provider independently review |
+- Edit [`AGENTS.md`](AGENTS.md) for habits you want in every repo, like running
+  tests before calling work done.
+- Put language, framework, and other scoped guidance in [`rules/`](rules/).
+- Put repeatable workflows in [`skills/`](skills/). Each skill starts with a
+  `SKILL.md` that tells the agent when to use it and what to do.
 
-Start the workflow in the relevant project directory. For `inspect`, name one
-target. `scout` and `inspect` are read-only. `tango` requires T3 cross-provider
-delegation. Codex and Claude review each other's work by default.
+I keep project-specific guidance in the project that owns it. After changing
+shared instructions or rules, rerun the installer to refresh the copies.
 
-The new names replace `createproj`, `understandproj`, and `reviewchanges`.
-On other machines, install the new version and review the installer's orphan
-report for old skill directories. A local install can then be refreshed with
-**Restart agent session** in T3.
+<details>
+<summary>Where the installer puts things</summary>
 
-### Skill maintenance and validation
+Codex reads `~/.codex/AGENTS.md` and follows its rule index. Claude Code gets
+a regular copy at `~/.claude/CLAUDE.md` and rules under `~/.claude/rules/`.
 
-Edit only `%USERPROFILE%\.ai\skills\<skill>`. Add a failing behavioral scenario under
-`.ai\tests\skills\<skill>` before changing behavior, then run its validator and fresh
-skill-enabled samples. Validate Claude's canonical skills directory with:
+The installer links skills from a durable checkout and copies them when
+installing from a package cache.
+[Agent Skills format](https://agentskills.io/specification) · [Gemini CLI skill discovery](https://geminicli.com/docs/cli/skills/)
 
-    claude plugin validate $HOME\.ai\skills --strict --json
+</details>
 
-For a linked install, confirm that both installed paths resolve to the canonical
-skill directory. For a copied install, compare the deployed files with the source.
-Run the relevant discovery check above after installing or moving a skill.
+## Prompt catcher
+
+The catcher keeps using its original local storage so earlier counts stay
+available. Once you enable it, run this from the checkout to see your counts.
+
+```sh
+node prompt-stats.mjs report
+```
+
+<details>
+<summary>Enable the catcher in Codex or Claude Code</summary>
+
+Register an asynchronous `UserPromptSubmit` command hook that runs Node with
+the absolute path to `prompt-stats.mjs` and the `capture` argument.
+
+- **Codex** uses the user `hooks.json`. Open `/hooks` in the Codex CLI to
+  review and trust the entry. [Codex hooks](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+- **Claude Code** uses the user `settings.json`. Set the command to `node`
+  and pass the script path and `capture` in `args`. [Claude Code hooks](https://code.claude.com/docs/en/hooks#userpromptsubmit)
+
+Start a fresh agent session after enabling the hook. Both providers write to
+the same report. The counts track what you typed. Check the agent session to
+see which skill it actually ran.
+
+</details>
+
+<details>
+<summary>Maintaining and publishing the pack</summary>
+
+Keep `AGENTS.md` under 200 lines and use `paths:` for scoped Claude rules.
+When editing a skill, update its scenarios in [`tests/skills/`](tests/skills/)
+and run its validator.
+
+```sh
+npm run check
+npm test
+npm pack --dry-run
+```
+
+On Windows, `pwsh -File sync.ps1` syncs Claude’s copied instructions and rules.
+Use `-Repo <path>` for repository-scoped instructions or `-Check` to compare.
+In Claude Code, use `/context` to check which memory files loaded.
+
+The package is configured as `@z3nt0/zkit` on GitHub Packages. From a clean
+checkout of the release commit, sign in with a classic GitHub token with
+`write:packages`. Check that the tarball contains the installer, catcher,
+instructions, rules, skills, and README. Bump the version for later releases.
+[GitHub Packages npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
+
+```sh
+npm login --scope=@z3nt0 --auth-type=legacy --registry=https://npm.pkg.github.com
+npm pack --dry-run
+npm test
+npm publish
+```
+
+Once a release is available, sign in to the registry with package read access
+and run `npx @z3nt0/zkit@latest`. Rerun the command for updates.
+
+</details>
