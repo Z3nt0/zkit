@@ -18,23 +18,22 @@ turn those steps into a reusable `SKILL.md` and give it a cue I already say. The
 counts also help me decide which existing skills to refine. The catcher stores
 dates and labels locally. Raw prompt text stays out of the records.
 
-Now I can say “let’s plan granular permissions” and get to the questions that
-matter. Who can grant access? Does that grant apply to a project or to the
-whole tenant? Shape works through those decisions with me before writing a plan.
+I can say “let’s plan offline editing.” Shape might ask “If two people edit
+the same field while offline, who decides which value to keep when they sync?”
+We settle how conflicts should work before it writes the plan.
 
 ## Set up your agent
 
-You need Node.js 18 or later and access to this private repo. Clone it
-somewhere you’ll keep it. Mine lives in `~/.ai`.
+You need Node.js 18 or later. Once the npm release is available, run:
 
 ```sh
-git clone https://github.com/Z3nt0/zkit.git
-cd zkit
-npm run install:local
+npx @z3nt0/zkit@latest
 ```
 
-If you already have custom agent instructions, run `npm run check` before
-installing to see what differs. Start a fresh agent session after installing.
+You can also use `pnpm dlx @z3nt0/zkit@latest` or `bunx @z3nt0/zkit@latest`.
+If you already have custom agent instructions, run
+`npx @z3nt0/zkit@latest --check` first to see what differs. Rerun the install
+command to update, then start a fresh agent session.
 
 ### Using a harness
 
@@ -82,8 +81,8 @@ enabled providers. See the linked skill for the supported runtime.
 
 ## Fork it
 
-Clone your fork and run the installer from that checkout. Start with an
-instruction you find yourself repeating.
+Clone your fork and run `npm run install:local` from that checkout. Start with
+an instruction you find yourself repeating.
 
 - Edit [`AGENTS.md`](AGENTS.md) for habits you want in every repo, like running
   tests before calling work done.
@@ -153,20 +152,16 @@ On Windows, `pwsh -File sync.ps1` syncs Claude’s copied instructions and rules
 Use `-Repo <path>` for repository-scoped instructions or `-Check` to compare.
 In Claude Code, use `/context` to check which memory files loaded.
 
-The package is configured as `@z3nt0/zkit` on GitHub Packages. From a clean
-checkout of the release commit, sign in with a classic GitHub token with
-`write:packages`. Check that the tarball contains the installer, catcher,
-instructions, rules, skills, and README. Bump the version for later releases.
-[GitHub Packages npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
+The package is configured as `@z3nt0/zkit` on npmjs.com. Publish from a clean
+checkout of the release commit. Check that the tarball contains the installer,
+catcher, instructions, rules, skills, and README. Bump the version for later
+releases. [npm publishing docs](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)
 
 ```sh
-npm login --scope=@z3nt0 --auth-type=legacy --registry=https://npm.pkg.github.com
+npm login --registry=https://registry.npmjs.org
 npm pack --dry-run
 npm test
-npm publish
+npm publish --access public
 ```
-
-Once a release is available, sign in to the registry with package read access
-and run `npx @z3nt0/zkit@latest`. Rerun the command for updates.
 
 </details>
