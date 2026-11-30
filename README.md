@@ -11,12 +11,12 @@ defaults, `rules/` holds guidance for specific kinds of code, and `skills/`
 gives the agent a workflow for things I ask it to do often. The installer sets
 up Codex and Claude Code and makes the skills available to compatible harnesses.
 
-The prompt catcher shows me which parts of that setup I actually use. When I
-enable it, it runs in the background as I send prompts. It counts known phrases
-like “what’s next?” and explicit skill commands like `$next`. I use those counts
-to decide which skills to refine and which phrases to keep as cues. I can make
-those changes once and carry them into the next chat. The catcher stores dates
-and labels locally. Raw prompt text stays out of the records.
+I use the prompt catcher to see what I keep asking for. When I enable it, it
+runs in the background and counts known phrases like “what’s next?” and explicit
+skill commands like `$next`. When a request keeps leading to the same steps, I
+turn those steps into a reusable `SKILL.md` and give it a cue I already say. The
+counts also help me decide which existing skills to refine. The catcher stores
+dates and labels locally. Raw prompt text stays out of the records.
 
 Now I can say “let’s plan granular permissions” and get to the questions that
 matter. Who can grant access? Does that grant apply to a project or to the
@@ -115,6 +115,10 @@ available. Once you enable it, run this from the checkout to see your counts.
 node prompt-stats.mjs report
 ```
 
+Pick a cue that shows up often and look for steps you keep repeating after it.
+If those steps form a workflow, write them in a `SKILL.md` with a short
+description of when the agent should use it.
+
 <details>
 <summary>Enable the catcher in Codex or Claude Code</summary>
 
@@ -127,8 +131,8 @@ the absolute path to `prompt-stats.mjs` and the `capture` argument.
   and pass the script path and `capture` in `args`. [Claude Code hooks](https://code.claude.com/docs/en/hooks#userpromptsubmit)
 
 Start a fresh agent session after enabling the hook. Both providers write to
-the same report. The counts track what you typed. Check the agent session to
-see which skill it actually ran.
+the same report. It counts recognized cues and explicit commands and gives
+you a total for unmatched prompts.
 
 </details>
 
