@@ -37,7 +37,7 @@ plan at the product level and identify the code evidence still needed.
    and open verification items. For authorization, include specific allowed
    and denied scenarios and cross-tenant isolation where relevant.
 5. The current provider produces the plan. If the user requests a different
-   T3 planner or an independent plan review, delegate the requested read-only
+   planner or an independent plan review, delegate the requested read-only
    planning task after the interview. Follow the runtime's delegation rules and
    supply the decision brief, acceptance criteria, and relevant repository
    evidence. Reconcile the result before presenting the plan and report if the

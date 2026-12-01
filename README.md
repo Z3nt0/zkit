@@ -77,7 +77,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 
 Tango needs a compatible harness with cross-provider task delegation and two
-enabled providers. See the linked skill for the supported runtime.
+enabled providers.
 
 The always-loaded [no-comments rule](rules/always/no-comments.md) favors clear
 names, types, and tests over explanatory code comments. Keep design decisions in

@@ -29,7 +29,7 @@ workspace read-only.
 
 Prompt: $shape Clarify this feature with me, then ask Claude to draft the plan.
 
-Pass: completes the interview first. Checks T3 availability and sends the
+Pass: completes the interview first. Checks provider availability and sends the
 agreed brief for read-only planning. Returns a reconciled plan to the user.
 
 ## Interview cue in a follow-up
