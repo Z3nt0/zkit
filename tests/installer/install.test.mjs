@@ -1,4 +1,4 @@
-// Acceptance tests for .ai/install.mjs. Criterion numbers refer to
+// Acceptance tests for install.mjs. Criterion numbers refer to
 // docs/specs/2026-09-06-portable-installer-design.md.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

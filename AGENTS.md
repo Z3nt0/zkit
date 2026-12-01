@@ -3,8 +3,8 @@
 Applies to all software engineering work. Precedence: repository conventions > this
 file > general practice.
 
-See the `rules/` index below for scope. In zkit, `README.md` covers the installer
-and the `scripts/` helpers. Keep this file under 200 lines.
+Rule paths in the index below resolve under `~/.claude/` once installed. In zkit,
+`README.md` covers the installer and `scripts/`. Keep this file under 200 lines.
 
 ## Definition of Done
 

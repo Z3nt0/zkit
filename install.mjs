@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Portable installer for .ai — see docs/specs/2026-09-06-portable-installer-design.md
+// Portable installer for zkit — see docs/specs/2026-09-06-portable-installer-design.md
 //
 // Instruction files are COPIED: Cowork desktop sessions skip a symlinked
 // ~/.claude/CLAUDE.md. Skills are SYMLINKED: a copy would let the deployed skill
@@ -166,7 +166,7 @@ if (REPO) {
     fs.mkdirSync(path.dirname(projMd), { recursive: true })
     fs.writeFileSync(projMd, `# ${path.basename(repo)} Contributor Guide
 
-Project-specific only. Never restate the global rules in ~/.ai.
+Project-specific only. Never restate the global zkit rules.
 
 ## Stack
 

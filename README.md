@@ -163,7 +163,8 @@ project’s `.claude/` directory.
 | macOS or Linux | `bash scripts/unix/sync.sh` | `--repo <path>` | `--check` |
 
 For startup drift checks, see the [PowerShell profile snippet](scripts/windows/profile-snippet.ps1)
-or the [Bash and Zsh profile snippet](scripts/unix/profile-snippet.sh). In
+or the [Bash and Zsh profile snippet](scripts/unix/profile-snippet.sh), and
+set `ZKIT_HOME` to your checkout if it is not at `~/zkit`. In
 Claude Code, use `/context` to see which instruction files loaded.
 
 The package is configured as `@z3nt0/zkit` on npmjs.com. Publish from a clean

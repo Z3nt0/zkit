@@ -15,9 +15,9 @@
 .PARAMETER Check
   Report drift and exit without writing. Exit code 1 if anything is out of date.
 .EXAMPLE
-  pwsh -File $HOME\.ai\scripts\windows\sync.ps1
+  pwsh -File scripts\windows\sync.ps1
 .EXAMPLE
-  pwsh -File $HOME\.ai\scripts\windows\sync.ps1 -Check
+  pwsh -File scripts\windows\sync.ps1 -Check
 #>
 param(
     [string]$Repo,
