@@ -79,6 +79,11 @@ I usually describe what I want in plain English. To pick a skill directly, use
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers. See the linked skill for the supported runtime.
 
+The always-loaded [no-comments rule](rules/always/no-comments.md) favors clear
+names, types, and tests over explanatory code comments. Keep design decisions in
+repository documentation or ADRs. Legal headers, public API contracts, proven
+external constraints, and necessary tooling directives are narrow exceptions.
+
 ## Fork it
 
 Clone your fork and run `npm run install:local` from that checkout. Start with

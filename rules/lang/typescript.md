@@ -12,9 +12,9 @@ a React component, a Node CLI, a build script. Framework conventions live in
 ## Strictness
 
 - `strict` mode on. Do not relax a compiler flag to make an error go away.
-- No `any` without a comment stating why. Use `unknown` when the type is genuinely
+- No `any` without a documented reason. Use `unknown` when the type is genuinely
   unknown, then narrow.
-- No non-null assertion (`!`) without a comment explaining why null is impossible
+- No non-null assertion (`!`) without documented proof that null is impossible
   there. An unexplained `!` is a runtime crash with a note saying someone thought
   about it.
 - No `@ts-ignore`. `@ts-expect-error` with a reason, so it fails when the underlying

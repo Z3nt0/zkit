@@ -23,7 +23,7 @@ speculative abstractions.
 
 ## Nullability
 
-Do not suppress with `!` without a comment explaining why null is impossible there.
+Do not suppress with `!` without documented proof that null is impossible there.
 A suppression with no reason is a latent `NullReferenceException` with a note saying
 someone thought about it.
 
