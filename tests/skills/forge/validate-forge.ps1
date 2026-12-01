@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 
-$root = Join-Path $env:USERPROFILE '.ai\skills\forge'
+$root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..\skills\forge'))
 $skill = Join-Path $root 'SKILL.md'
 $required = @(
     $skill,
