@@ -7,6 +7,8 @@ paths:
   - "**/Configurations/**"
   - "**/Entities/**"
   - "**/*DbContext.cs"
+  - "**/*.prisma"
+  - "**/drizzle/**"
 ---
 
 # Database

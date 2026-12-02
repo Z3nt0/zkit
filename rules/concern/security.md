@@ -10,6 +10,8 @@ paths:
   - "**/*webhook*.{cs,ts,tsx}"
   - "**/Middleware/**"
   - "**/middleware/**"
+  - "**/middleware.{ts,js}"
+  - "**/proxy.{ts,js}"
 ---
 
 # Security, Authorization, and Integrations
