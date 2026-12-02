@@ -62,6 +62,14 @@ action I can take. When I’m ready for Codex to build it, I say:
 That’s Tango. Codex builds it, Claude reviews the diff independently, and Codex
 checks the findings.
 
+When I fix the UI on one page and want another page to match, I say:
+
+> Copy the orders page UI to the invoices page.
+
+Mirror reads my fix, moves the shared layout into one component when both pages
+should stay identical, and proves the match with screenshot diffs. The orders page
+stays exactly as I left it.
+
 ## Pick a skill
 
 I usually describe what I want in plain English. To pick a skill directly, use
@@ -75,6 +83,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature.” | Asks one question at a time, then writes a plan. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
+| [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.

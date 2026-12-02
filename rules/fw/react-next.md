@@ -41,6 +41,8 @@ step, not scaffolding to delete.
 - Extract complex stateful behavior into focused hooks, services, or modules.
 - A component that takes more than a handful of props is usually two components, or
   one component and a context.
+- When a page must match another page's look, or keep its current look through a
+  refactor or styling migration, use the Mirror skill. A screenshot diff is the proof.
 
 ## Server and Client Boundary
 
