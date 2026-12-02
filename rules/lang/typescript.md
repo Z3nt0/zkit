@@ -24,6 +24,13 @@ a React component, a Node CLI, a build script. Framework conventions live in
 
 - Make invalid states unrepresentable. Discriminated unions over boolean flags and
   over optional fields that are only valid together.
+- Brand identifiers that share a primitive but mean different things, so a `UserId`
+  cannot be passed where an `OrderId` is expected:
+  `type UserId = string & { readonly __brand: 'UserId' }`. Create them in the
+  boundary parser for external input, or in one domain constructor for IDs the
+  application generates.
+- A `switch` over a union or enum is exhaustive: the `default` branch assigns the
+  value to a `never` variable, so a new variant fails compilation until it is handled.
 - Prefer a union of string literals to a TypeScript `enum`.
 - `readonly` on data that should not be mutated after construction; it costs nothing
   and documents intent.

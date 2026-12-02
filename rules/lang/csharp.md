@@ -27,6 +27,16 @@ Do not suppress with `!` without documented proof that null is impossible there.
 A suppression with no reason is a latent `NullReferenceException` with a note saying
 someone thought about it.
 
+## Types
+
+- Give identifiers that share a primitive their own type, so a `UserId` cannot be
+  passed where an `OrderId` is expected: `readonly record struct UserId(Guid Value)`.
+  Map them to columns at the persistence boundary.
+- A `switch` over a mutually exclusive enum handles every named member explicitly;
+  aliases may share an arm. The fallback arm for undeclared values throws; it never
+  returns a default that would hide a newly added member. Validate a `[Flags]` enum
+  by its supported bits instead of by named members.
+
 ## Async
 
 - Propagate `CancellationToken` through every async path to the outermost caller.
