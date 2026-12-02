@@ -3,8 +3,9 @@
 Applies to all software engineering work. Precedence: repository conventions > this
 file > general practice.
 
-Rule paths in the index below resolve under `~/.claude/` once installed. In zkit,
-`README.md` covers the installer and `scripts/`. Keep this file under 200 lines.
+Read every `rules/always/` file at session start, and each scoped rule before editing
+matching files. Paths resolve under `~/.claude/` once installed. In zkit, `README.md`
+covers the installer and `scripts/`. Keep this file under 200 lines.
 
 ## Definition of Done
 
@@ -162,9 +163,8 @@ Before implementing anything non-trivial:
 Never fabricate APIs, database columns, endpoints, environment variables, or library
 behavior. When uncertain, read the code or say you are uncertain.
 
-Ask before: deleting data, changing a public contract, adding a dependency,
-introducing a new architectural pattern, or modifying authentication or
-authorization logic.
+Ask before: deleting data, changing a public contract, adding a dependency, introducing
+a new architectural pattern, or modifying authentication or authorization logic.
 
 ## Communication
 
