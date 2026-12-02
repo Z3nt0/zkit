@@ -64,6 +64,21 @@ test('recognizes Mirror cues and explicit Mirror commands', t => {
   assert.equal(stats.unmatched, 1)
 })
 
+test('recognizes Challenge commands and independent-review cues without replacing ordinary PR review', t => {
+  const { capture, report } = setup(t)
+  assert.equal(capture('$challenge https://bitbucket.org/example/product/pull-requests/12', 'codex').status, 0)
+  assert.equal(capture('/challenge https://github.com/example/product/pull/12', 'claude').status, 0)
+  assert.equal(capture('Run a multi-model review of this PR', 'models').status, 0)
+  assert.equal(capture('Give this change an adversarial review', 'adversarial').status, 0)
+  assert.equal(capture('Review this PR', 'ordinary').status, 0)
+  assert.equal(capture('Challenge our pricing assumptions', 'unrelated').status, 0)
+  const stats = report()
+  assert.equal(stats.explicitMentions.challenge, 2)
+  assert.equal(stats.candidateSkills.challenge, 2)
+  assert.equal(stats.candidateSkills.inspect, 1)
+  assert.equal(stats.unmatched, 1)
+})
+
 test('distinguishes explicit mentions from cues and skips code or pasted cues', t => {
   const { capture, report } = setup(t)
   assert.equal(capture('$shape Clarify the change', 'first').status, 0)

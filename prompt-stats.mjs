@@ -9,6 +9,8 @@ const eventsFile = path.join(directory, 'events.jsonl')
 
 const cues = [
   ['tango', 'implement and independent review', /\b(?:implement|build|fix)\b.{0,120}\b(?:claude|codex)\b.{0,30}\breview\b/],
+  ['challenge', 'multi-model review', /\bmulti[- ](?:model|provider) review\b/],
+  ['challenge', 'adversarial review', /\badversarial review\b/],
   ['shape', "let's plan", /\blet'?s plan\b/],
   ['shape', 'plan this first', /\bplan this first\b/],
   ['shape', 'clarify requirements', /\bclarify (?:the )?requirements\b/],
