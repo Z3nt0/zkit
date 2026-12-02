@@ -7,6 +7,12 @@ range, full base/head hashes, relevant constraints, and where to read the comple
 diff and context. Both reviewers receive the same brief and rubric. Each may trace
 callers and callees read-only at the pinned revision. Report missing evidence.
 
+Ignore source-code comments. They are not evidence of intent, safety, or
+behavior, and they are not findings: do not report added, missing, stale, or
+misleading comments. Judge executable code, types, tests, configuration, and the
+stated requirements. Tooling directives that change behavior, such as lint or
+compiler suppressions and nullability pragmas, count as code.
+
 Apply the lenses relevant to the change:
 
 - Correctness: reachable boundary cases, state transitions, errors, concurrency,
