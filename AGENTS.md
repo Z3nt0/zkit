@@ -97,10 +97,9 @@ service, pick the simplest shape that carries the requirements:
 Layer count is a cost, not a virtue. Do not adopt the largest shape because a
 previous project used it.
 
-State the recommended shape and the reasoning, then **wait for confirmation** when
-the project has domain invariants, multi-tenancy, authentication, or persistence.
-For scripts, tools, and prototypes, choose the simplest shape, say which one, and
-proceed.
+State the recommended shape and the reasoning, then **wait for confirmation** when the
+project has domain invariants, multi-tenancy, authentication, or persistence. For
+scripts, tools, and prototypes, choose the simplest shape, say which one, and proceed.
 
 Path-scoped rules cannot help here: a project that does not exist yet has no files
 to match. This decision happens before any rule file loads.
@@ -190,6 +189,7 @@ authorization logic.
 | `rules/always/context7.md` | every session |
 | `rules/always/no-comments.md` | every session. Avoid code comments; keep only necessary exceptions. |
 | `rules/always/imports.md` | every session. Keep imports at module top. Document strict circular-dependency exceptions. |
+| `rules/always/debugging.md` | every session. Reproduce first; fix root causes, not symptoms. |
 | `rules/lang/csharp.md` | `**/*.cs` |
 | `rules/lang/typescript.md` | `**/*.{ts,tsx}` |
 | `rules/arch/clean-cqrs.md` | repos with a Domain/Application/Infrastructure layout |
