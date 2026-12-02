@@ -12,7 +12,7 @@ Never report work as complete without building and testing it.
 
 1. Find the commands before guessing: `package.json` scripts, `*.csproj` / `*.sln`,
    `Makefile`, CI workflow files.
-2. Build, then test, then lint and typecheck if configured.
+2. Build, then test, then lint and typecheck if configured, then exercise the changed path.
 3. If a command does not exist, say so explicitly rather than silently skipping it.
 4. Report what you ran and what failed. Never describe unverified code as working.
 
