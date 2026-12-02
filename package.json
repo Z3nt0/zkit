@@ -12,7 +12,8 @@
     "rules/",
     "skills/",
     "README.md",
-    "prompt-stats.mjs"
+    "prompt-stats.mjs",
+    "review-lock.mjs"
   ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
@@ -23,7 +24,7 @@
     "url": "git+https://github.com/Z3nt0/zkit.git"
   },
   "scripts": {
-    "test": "node --test tests/installer/install.test.mjs tests/prompt-stats.test.mjs",
+    "test": "node --test tests/installer/install.test.mjs tests/prompt-stats.test.mjs tests/review-lock.test.mjs",
     "check": "node install.mjs --check",
     "install:local": "node install.mjs"
   },
