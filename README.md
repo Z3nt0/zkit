@@ -80,6 +80,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$forge`](skills/forge/SKILL.md) | “Scaffold a starter repo.” | Works through the brief, framework, and architecture with me. Scaffolds once I approve the plan. |
 | [`$scout`](skills/scout/SKILL.md) | “Walk me through this repo.” | Explains how the repo works and points me to the code. |
 | [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
+| [`$challenge`](skills/challenge/SKILL.md) | “Give this PR a multi-model review.” | Independent reviewers examine the same revision, then the lead validates and categorizes their findings. Accepts a PR URL. |
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature.” | Asks one question at a time, then writes a plan. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
@@ -87,6 +88,25 @@ I usually describe what I want in plain English. To pick a skill directly, use
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.
+
+For review without implementation, use `/challenge <PR URL>` in Claude Code or
+`$challenge <PR URL>` in Codex. Challenge normally uses independent Codex and Claude
+reviewers. It reports confirmed defects, trade-offs, and dismissed findings with
+reasons. Reports use Intent, Act On, Consider, Noted, Dismissed, and
+Agreement Map sections, followed by the reviewed revision, verification, and risks.
+Manual reviews return a verdict without posting. Linked Jira requirements
+can supply context when the account is connected.
+
+Automatic reviews use the same skill through a separately configured host webhook
+or scheduled runner. Configure specific repositories and authorize summary comments
+before enabling it. Confirmed defects appear on their exact changed lines, with
+Location, Finding, Evidence, and Suggestion fields. A consolidated summary links
+to the inline findings; unanchorable defects remain in the summary. The runner
+checks reviewed commits and existing finding markers to avoid duplicate comments,
+including after a partial publication. It does not approve,
+merge, or modify code. See the [automatic review contract](skills/challenge/references/automatic-reviews.md).
+The included `review-lock.mjs` helper prevents overlapping runs on one machine;
+an interrupted run requires explicit lock recovery before publication resumes.
 
 The always-loaded [no-comments rule](rules/always/no-comments.md) favors clear
 names, types, and tests over explanatory code comments. Keep design decisions in
