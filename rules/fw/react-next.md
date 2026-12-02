@@ -10,6 +10,14 @@ paths:
   - "src/components/**/*.{ts,js}"
   - "hooks/**/*.{ts,js}"
   - "src/hooks/**/*.{ts,js}"
+  - "server/**/*.{ts,tsx}"
+  - "src/server/**/*.{ts,tsx}"
+  - "**/actions.{ts,tsx}"
+  - "**/actions/**/*.{ts,tsx}"
+  - "proxy.{ts,js}"
+  - "src/proxy.{ts,js}"
+  - "middleware.{ts,js}"
+  - "src/middleware.{ts,js}"
 ---
 
 # React and Next.js
@@ -54,6 +62,27 @@ step, not scaffolding to delete.
 - Server-side authorization is the real check. Client-side restrictions are UX, and
   an attacker does not run your UI.
 - Validate on the server even when the form already validated on the client.
+
+## Server Actions, Route Handlers, and Data Access
+
+- A Server Action is a public endpoint. Every action authenticates, authorizes, and
+  validates its input itself; showing the form only to signed-in users is not a
+  security boundary. Read the session from cookies or headers, never from an
+  argument.
+- Route Handlers follow the same rules as Server Actions.
+- Return only what the UI renders. Never send a raw database record to the client
+  from an action, a route handler, or a server component prop.
+- Database access goes through a data access layer: modules that start with
+  `import 'server-only'` and own authentication, authorization, and tenant scoping.
+  Actions and route handlers stay thin and call it.
+- Proxy (`middleware` before Next.js 16) handles optimistic checks, such as
+  redirecting signed-out users. It is never the authorization check.
+- A `NEXT_PUBLIC_` environment variable is inlined into the client bundle. Secrets
+  never use that prefix.
+- Rate-limit actions and route handlers that are expensive or easy to abuse.
+- Never cache per-user or per-tenant data under a key shared across users, and
+  revalidate cached data after a mutation. Caching APIs differ between Next.js
+  versions; check the documentation for the version in `package.json`.
 
 ## Data and State
 
