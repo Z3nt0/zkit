@@ -70,6 +70,10 @@ problem. Favor clarity over architectural ceremony.
 An abstraction earns its existence at the third repetition, not the first.
 Duplication is cheaper to delete than a wrong abstraction.
 
+When the same correction comes up twice, encode it instead of restating it. Prefer,
+in order: a type that makes the mistake unrepresentable, an analyzer or lint rule,
+then a test or CI check. Keep a written instruction only for what needs judgment.
+
 ## Architecture Decisions
 
 When proposing architecture:
@@ -96,6 +100,22 @@ Refactor when it improves correctness, maintainability, testability, security,
 performance, or architectural boundaries.
 
 Do not perform large stylistic refactors during unrelated feature work.
+
+When replacing an internal API, migrate every caller and delete the old API in the
+same change. Do not keep a compatibility layer for internal callers. A public
+contract still follows the ask-first rule, and a temporary adapter is time-boxed and
+tracked in an issue.
+
+## Idempotency
+
+Anything that can be retried, re-run, or interrupted converges to the same end state
+however many times it runs: background jobs, message and webhook handlers,
+migrations, seeders, and installers. For each state-changing step, ask what happens
+if it runs twice and what happens if the previous run stopped halfway. Use natural
+keys and upserts, or idempotency keys. A completion marker is safe only when it
+commits in the same transaction as the effect it records. For an external effect,
+send a stable idempotency key or reconcile the outcome before retrying. Never rely
+on an operation running exactly once.
 
 ## Performance
 
