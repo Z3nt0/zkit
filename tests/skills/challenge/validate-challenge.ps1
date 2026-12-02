@@ -24,7 +24,8 @@ foreach ($section in $sections) {
   if ($match.Index -le $previous) { throw "Review format section out of order: $section" }
   $previous = $match.Index
 }
-foreach ($field in @('Location', 'Finding', 'Evidence', 'Suggestion', 'Reviewers', 'Decision')) {
+foreach ($field in @('Location', 'Finding', 'Evidence', 'Suggestion', 'Decision')) {
   if ($format -notmatch "(?m)^\*\*$field\:\*\* ") { throw "Review format is missing finding field: $field" }
 }
+if ($format -match '(?m)^\*\*Reviewers:\*\*') { throw 'Inline finding fields must not include reviewer attribution.' }
 Write-Output 'challenge structure valid'
