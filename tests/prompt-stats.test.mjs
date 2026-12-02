@@ -49,6 +49,21 @@ test('stores known labels and counts a repeated turn once', t => {
   assert.equal(stats.candidateSkills.next, 1)
 })
 
+test('recognizes Mirror cues and explicit Mirror commands', t => {
+  const { capture, report } = setup(t)
+  assert.equal(capture('Copy the orders page UI to the invoices page.', 'copy').status, 0)
+  assert.equal(capture('Paste this layout to another page', 'paste').status, 0)
+  assert.equal(capture('Migrate the cards to Tailwind without changing how it looks', 'preserve').status, 0)
+  assert.equal(capture('$mirror Port the empty state', 'explicit').status, 0)
+  assert.equal(capture('Copy the config file to the server', 'unrelated').status, 0)
+  const stats = report()
+  assert.equal(stats.cues['copy UI to another page'], 2)
+  assert.equal(stats.cues['without changing how it looks'], 1)
+  assert.equal(stats.candidateSkills.mirror, 3)
+  assert.equal(stats.explicitMentions.mirror, 1)
+  assert.equal(stats.unmatched, 1)
+})
+
 test('distinguishes explicit mentions from cues and skips code or pasted cues', t => {
   const { capture, report } = setup(t)
   assert.equal(capture('$shape Clarify the change', 'first').status, 0)

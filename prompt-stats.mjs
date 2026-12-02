@@ -18,6 +18,8 @@ const cues = [
   ['inspect', 'review this PR', /\b(?:review|check) (?:this|the) (?:pr|pull request)\b/],
   ['scout', 'walk me through this repo', /\bwalk me through (?:this|the) (?:repo(?:sitory)?|codebase)\b/],
   ['forge', 'scaffold a starter repo', /\b(?:scaffold (?:a |the )?(?:starter )?repo(?:sitory)?|start a new project)\b/],
+  ['mirror', 'copy UI to another page', /\b(?:copy|paste|apply)\b.{0,80}\bto (?:the |another |other |this |that )?(?:\w+ )?(?:page|screen)\b/],
+  ['mirror', 'without changing how it looks', /\bwithout changing (?:how it looks|the (?:look|ui|design|styling))\b/],
 ]
 const knownSkills = new Set(cues.map(([skill]) => skill))
 const skillByCue = new Map(cues.map(([skill, cue]) => [cue, skill]))
