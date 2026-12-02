@@ -95,3 +95,74 @@ payload explicitly instead of assuming the current shape.
 camelCase for variables, functions, parameters, and object properties. PascalCase
 for types, interfaces, enums, and components. SCREAMING_SNAKE_CASE for module-level
 constants. Match the surrounding file when it differs.
+
+## Examples
+
+A branded identifier, created only by its parser:
+
+```ts
+type InvoiceId = string & { readonly __brand: 'InvoiceId' };
+
+function parseInvoiceId(input: string): InvoiceId {
+  if (!UUID_PATTERN.test(input)) throw new InvalidInputError('invoiceId', input);
+  return input as InvoiceId;
+}
+```
+
+A discriminated union instead of a flag with optional fields. The loose shape admits
+`{ loading: false }` with neither a result nor an error:
+
+```ts
+type Loose = { loading: boolean; invoice?: Invoice; error?: string };
+
+type InvoiceState =
+  | { kind: 'loading' }
+  | { kind: 'ready'; invoice: Invoice }
+  | { kind: 'failed'; error: string };
+```
+
+An exhaustive switch. Adding a variant to `InvoiceState` breaks compilation here until
+it is handled:
+
+```ts
+function label(state: InvoiceState): string {
+  switch (state.kind) {
+    case 'loading':
+      return 'Loading';
+    case 'ready':
+      return state.invoice.number;
+    case 'failed':
+      return state.error;
+    default: {
+      const unhandled: never = state;
+      return unhandled;
+    }
+  }
+}
+```
+
+In a statement switch with no return value, end the `default` branch with
+`void unhandled;` instead.
+
+`satisfies` checks the shape and keeps the literal types that `as` would widen:
+
+```ts
+const retryPolicy = { mode: 'exponential', attempts: 3 } satisfies RetryPolicy;
+```
+
+A type guard that checks what it claims:
+
+```ts
+type FailedState = Extract<InvoiceState, { kind: 'failed' }>;
+
+function isFailed(state: InvoiceState): state is FailedState {
+  return state.kind === 'failed';
+}
+```
+
+An options object, so each value is named at the call site and argument order cannot
+be confused:
+
+```ts
+transfer({ from: sourceAccountId, to: targetAccountId, amountMinor: 1500 });
+```
