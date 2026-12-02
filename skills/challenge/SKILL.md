@@ -56,8 +56,9 @@ returns the verdict here; publishing needs explicit authorization.
 8. Follow [review-format.md](references/review-format.md) for finding fields and the
    ordered Intent, Act On, Consider, Noted, Dismissed, and Agreement Map
    sections. Include reviewed commits, verification, and residual risks. Keep P0-P3
-   priorities and attribution. State `No actionable findings.` when appropriate;
-   empty categories say None. Distinguish host CI from checks actually executed.
+   priorities and record reviewer attribution in the consolidated verdict. State
+   `No actionable findings.` when appropriate. Empty categories say None.
+   Distinguish host CI from checks actually executed.
 9. For authorized posting or a configured automatic runner, read
    [automatic-reviews.md](references/automatic-reviews.md). Re-read state and both
    commits immediately before publication. If they changed, do not publish that

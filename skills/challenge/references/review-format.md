@@ -6,7 +6,7 @@ Dismissed describe the lead's decision. Do not treat those as interchangeable.
 
 ## Finding fields
 
-Use this shape for each candidate finding and each published inline comment:
+Use this shape for each published inline comment:
 
 ```markdown
 ### [P1] Short, concrete title
@@ -15,15 +15,17 @@ Use this shape for each candidate finding and each published inline comment:
 **Finding:** Reachable failure or concrete maintenance problem.
 **Evidence:** Relevant call path, violated contract, or observed result.
 **Suggestion:** Smallest supported correction, when one is established.
-**Reviewers:** Models that independently raised this finding.
-**Decision:** Act On, Consider, Noted, or Dismissed, with the lead's reason.
+**Decision:** Act On, with the lead's reason.
 ```
 
-Use the actual priority. Omit Suggestion when no defensible correction is known;
-do not prescribe an unverified rewrite. A confirmed inline comment is always Act
-On. Group multiple findings at one anchor under separate titles in one comment.
-Independent candidates identify only their own reviewer and omit Decision; the
-lead adds the disposition and combined attribution after validating the evidence.
+Use the actual priority. Omit Suggestion when no defensible correction is known.
+Group multiple findings at one anchor under separate titles in one comment.
+Before posting, ensure the inline body contains no reviewer attribution, including
+a Reviewers field, provider or model names, or reviewer counts.
+
+Independent candidates use the same finding fields, identify their own reviewer,
+and omit Decision. The lead records the disposition and combined attribution in
+the consolidated verdict after validating the evidence.
 
 ## Consolidated verdict
 

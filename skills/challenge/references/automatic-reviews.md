@@ -67,10 +67,11 @@ coordinator or transactional lock instead of this single-machine helper.
 
 6. Before each inline write, re-read state, commits, and all comment pages. Reuse
    an existing non-deleted comment from the configured publisher with that key.
-   Otherwise publish the structured finding at the validated path and side. If
-   the host rejects the anchor, keep that finding in Act On in the summary with
-   the limitation; do not choose another line just to force publication. Record
-   returned comment links for the summary. A changed revision stops further writes.
+   Otherwise publish the finding at the validated path and side using the
+   [inline comment format](review-format.md#finding-fields). If the host rejects
+   the anchor, keep that finding in Act On in the summary with the limitation.
+   Record returned comment links for the summary. A changed revision stops
+   further writes.
 7. After every planned finding is accounted for by an inline link or explicit
    summary fallback, repeat the state/commit/comment check. Publish one consolidated
    verdict in the prescribed format, with inline links and the completion marker.
