@@ -126,8 +126,7 @@ integration, not database-first development.
 Backend leads on *ordering* when a backend constraint determines what the UI can
 offer. That changes the order only, never the code-first rule.
 
-Either direction, settle the data contract before both sides build against
-assumptions.
+Either direction, settle the data contract before both sides build against assumptions.
 
 ## Spec-Driven, Test-Driven Development
 
@@ -192,6 +191,7 @@ a new architectural pattern, or modifying authentication or authorization logic.
 | `rules/always/debugging.md` | every session. Reproduce first; fix root causes, not symptoms. |
 | `rules/lang/csharp.md` | `**/*.cs` |
 | `rules/lang/typescript.md` | `**/*.{ts,tsx}` |
+| `rules/lang/rust.md` | `**/*.rs`, `Cargo.toml` |
 | `rules/arch/clean-cqrs.md` | repos with a Domain/Application/Infrastructure layout |
 | `rules/fw/react-next.md` | `.tsx`, `app/`, `pages/`, `components/`, `hooks/` |
 | `rules/concern/database.md` | migrations, persistence, `**/*.sql` |
