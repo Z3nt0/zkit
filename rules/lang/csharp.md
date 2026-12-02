@@ -85,5 +85,6 @@ environment variables or user-secrets outside local development.
 
 ## Comments
 
-Comment non-obvious decisions, invariants, security constraints, and externally
-significant behavior. Do not narrate obvious code.
+Follow `rules/always/no-comments.md`. Express invariants and security constraints in
+types, validation, and tests, and record non-obvious decisions in documentation or an
+ADR. XML documentation on a public API that defines a contract is the usual exception.
