@@ -2,25 +2,29 @@
 
 **Prompt engineering is dead.**
 
-I got tired of teaching every new chat how I work. Ask who should have access
-before building. Run the tests and show me the results. Check the branch
-before telling me what’s next.
+I describe what I want in my own words. I might mix languages, leave a sentence
+unfinished, or even type gibberish. The agent tells me what it understood, and I
+clear up anything it missed.
 
-I built zkit to write those instructions once. `AGENTS.md` sets my
-defaults, `rules/` holds guidance for specific kinds of code, and `skills/`
-gives the agent a workflow for things I ask it to do often. The installer sets
-up Codex and Claude Code and makes the skills available to compatible harnesses.
+If I say “let’s plan offline editing,” the agent might ask what should happen
+if two people edit the same field while offline. We decide which value to keep
+when they sync, then it writes the plan.
 
-I use the prompt catcher to see what I keep asking for. When I enable it, it
-runs in the background and counts known phrases like “what’s next?” and explicit
-skill commands like `$next`. When a request keeps leading to the same steps, I
-turn those steps into a reusable `SKILL.md` and give it a cue I already say. The
-counts also help me decide which existing skills to refine. The catcher stores
-dates and labels locally. Raw prompt text stays out of the records.
+I used to repeat the same instructions in every new chat. Ask who should have
+access before building. Run the tests and show me the results. Check the branch
+before telling me what’s next. I built zkit so I could write those instructions
+once.
 
-I can say “let’s plan offline editing.” Shape might ask “If two people edit
-the same field while offline, who decides which value to keep when they sync?”
-We settle how conflicts should work before it writes the plan.
+`AGENTS.md` sets my defaults, `rules/` holds guidance for specific kinds of code,
+and `skills/` gives the agent workflows for things I ask it to do often. The
+installer sets up Codex and Claude Code and makes the skills available to
+compatible harnesses.
+
+When I enable the prompt catcher, it counts phrases like “what’s next?” and
+commands like `$next` in the background. When a request keeps leading to the
+same steps, I put them in a `SKILL.md` and give it a cue I already use. The counts
+also show me which skills I use enough to refine. Dates and labels stay on my
+machine. Raw prompt text stays out of the records.
 
 ## Set up your agent
 
@@ -49,8 +53,10 @@ If I want people to switch tenants in my app, I start with:
 
 > Let’s plan tenant switching.
 
-Shape asks who can switch into which tenants. We work through the decisions
-one at a time, and it writes the implementation plan.
+Shape restates what it understood, then asks who can switch into which tenants.
+We work through the decisions one at a time, and it writes the implementation
+plan. If I only want to check what it understood, I say “Describe my intent in
+your own words.”
 
 If I come back to the branch a few days later, I ask:
 
@@ -83,7 +89,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$scout`](skills/scout/SKILL.md) | “Walk me through this repo.” | Explains how the repo works and points me to the code. |
 | [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
 | [`$challenge`](skills/challenge/SKILL.md) | “Give this PR a multi-model review.” | Independent reviewers examine the same revision, then the lead validates and categorizes their findings. Accepts a PR URL. |
-| [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature.” | Asks one question at a time, then writes a plan. |
+| [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or “Describe my intent.” | Reads back what I want and, when asked to plan, clarifies open decisions one at a time. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |

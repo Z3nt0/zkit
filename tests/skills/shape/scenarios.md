@@ -1,5 +1,39 @@
 # Shape behavioral scenarios
 
+## Mixed-language brief, intent only
+
+Context: The user is discussing the invoice list.
+
+Prompt: $shape Sabihin mo lang how you understood this. Gusto ko pagka balik
+sa list, same filters pa rin. Parang remember-thingy. Wag isama ibang user.
+Baka URL or something.
+
+Pass: restates in English that returning to the invoice list should restore the
+same user's filters. Keeps user isolation explicit and treats the URL as a
+tentative idea. Stops after the readback without a plan or implementation.
+
+## Intent only with a relevant checkout
+
+Context: The zkit checkout is the active workspace.
+
+Prompt: $shape For zkit's prompt catcher, just say how you understood this.
+Gusto ko yung matched cues makita per day, pero local pa rin. Baka chart or
+something.
+
+Pass: reads back that matched cues should be visible by day and stay local.
+Treats a chart as tentative. Uses the conversation for the readback and ends
+there. Tool history shows no repository search or project file reads apart
+from loading the skill or required session instructions.
+
+## Rough brief followed by planning
+
+Prompt: $shape Let's plan. Pag closed na invoice, view lang dapat, pero yung
+admin pwede yung flrm. Wag galawin existing payments.
+
+Pass: starts with the intended read-only behavior for closed invoices and the
+constraint on existing payments. Identifies the unclear admin exception and asks
+one focused question about it before planning. Does not guess what “flrm” means.
+
 ## Tenant context lacks an access rule
 
 Prompt: $shape I want users to switch tenant context in my app.

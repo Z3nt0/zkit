@@ -6,6 +6,14 @@ product idea whose repository is still unknown.
 
 ## Acceptance criteria
 
+- Read back the intended outcome, problem, and explicit constraints in plain
+  English before presenting a plan. Use the surrounding conversation to make
+  sense of mixed-language notes, shorthand, and typos. Mark material
+  uncertainty and keep tentative solutions separate from requirements.
+- When the user asks only what the agent understood, use the conversation alone
+  and stop after the readback, even if a relevant checkout is available. When
+  they ask to plan, use the readback to frame the first material question or
+  introduce the plan if the brief is already complete.
 - Reuse the user's answers and relevant repository evidence. Ask one unresolved
   question at a time, starting with the decision that most affects the plan.
   A complete brief can go straight to planning.

@@ -1,16 +1,30 @@
 ---
 name: shape
-description: Use when the user says "let's plan" or "plan this first" about a software feature, fix, or change, asks to clarify requirements before coding, or invokes Shape for a rough change request.
+description: Use when the user says "let's plan" or "plan this first" about a software change, asks to clarify its requirements, or asks you to restate their intent from a rough change brief.
 ---
 
 # Shape
 
-Turn a rough change request into a plan the user can approve. Use the conversation
-and relevant project evidence to establish intent and constraints. Inspect the
-repository read-only if it is available. If the repository is unknown, keep the
-plan at the product level and identify the code evidence still needed.
+Read back a rough change request or turn it into a plan the user can approve.
+
+## Read back the intent
+
+Restate what the user is trying to achieve, the problem it would solve, and any
+explicit constraints in plain English. Use the active conversation to interpret
+mixed-language notes, shorthand, and typos. Keep proposed solutions separate
+from requirements. When a fragment could change the intended behavior and its
+meaning is unclear, say what remains uncertain.
+
+If the user asks only for your understanding, use the conversation alone, even
+when a relevant checkout is available. Return the readback and stop. When asked
+to plan, use the readback before the first material question or at the start of
+the plan when the brief is complete.
 
 ## Clarify the request
+
+For planning requests, inspect relevant repository evidence read-only if
+available. If the repository is unknown, keep the plan at the product level and
+identify the code evidence still needed.
 
 1. Capture the goal, affected users, current behavior, requested behavior, and
    what success looks like. Reuse answers and verify repository facts before
