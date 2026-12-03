@@ -377,3 +377,21 @@ test('AC26: copying a skill includes its scripts and other non-Markdown files', 
   }
   fs.rmSync(source, { recursive: true, force: true })
 })
+
+test('AC26: a copied skill turns file links into files and reports other links as skipped', () => {
+  const home = freshHome()
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'src-'))
+  fs.cpSync(SRC, source, { recursive: true })
+  const skill = path.join(source, 'skills/demoskill')
+  const shared = path.join(source, 'shared-reference.md')
+  fs.writeFileSync(shared, '# Shared\n')
+  fs.symlinkSync(shared, path.join(skill, 'reference.md'), 'file')
+  fs.symlinkSync(path.join(source, 'missing.md'), path.join(skill, 'broken.md'), 'file')
+  const { stdout } = run(home, ['--copy-skills'], { source })
+  const deployed = path.join(home, '.claude/skills/demoskill/reference.md')
+  assert.equal(read(deployed), '# Shared\n')
+  assert.equal(isLink(deployed), false, 'a linked file must arrive as a regular file')
+  assert.match(stdout, /SKIPPED\s+\.claude\/skills\/demoskill\/broken\.md/)
+  assert.equal(exists(path.join(home, '.claude/skills/demoskill/broken.md')), false)
+  fs.rmSync(source, { recursive: true, force: true })
+})

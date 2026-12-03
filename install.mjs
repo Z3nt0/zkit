@@ -50,8 +50,14 @@ const walk = d => fs.existsSync(d)
   ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
       e.isDirectory() ? walk(path.join(d, e.name)) : (e.name.endsWith('.md') ? [path.join(d, e.name)] : []))
   : []
-const walkFiles = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
-  e.isDirectory() ? walkFiles(path.join(d, e.name)) : e.isFile() ? [path.join(d, e.name)] : [])
+const linksToFile = p => { try { return fs.statSync(p).isFile() } catch { return false } }
+const walkFiles = (d, skipped) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => {
+  const p = path.join(d, e.name)
+  if (e.isDirectory()) return walkFiles(p, skipped)
+  if (e.isFile() || (e.isSymbolicLink() && linksToFile(p))) return [p]
+  skipped(p)
+  return []
+})
 
 // ---------- instruction files (copied) ----------
 // mustBeRegularFile: Cowork skips a symlinked ~/.claude/CLAUDE.md, so that target
@@ -164,7 +170,9 @@ for (const name of skillNames) {
     // source will NOT reach it. Re-run the installer to update.
     for (const root of SKILL_DESTS) {
       const client = path.basename(path.dirname(root))
-      for (const f of walkFiles(target)) {
+      const skipped = f => say('SKIPPED', `${client}/skills/${name}/${path.relative(target, f).split(path.sep).join('/')}`,
+                               'not a regular file or a link to one')
+      for (const f of walkFiles(target, skipped)) {
         const rel = path.relative(target, f)
         placeFile(f, path.join(root, name, rel),
                   `${client}/skills/${name}/${rel.split(path.sep).join('/')}`,

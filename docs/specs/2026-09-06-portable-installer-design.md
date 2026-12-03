@@ -209,7 +209,9 @@ Each is observable. A test names the criterion it covers.
     the same directory, and the report names the Claude directory.
 25. An empty `CLAUDE_CONFIG_DIR` behaves as if unset.
 26. Copying a skill copies every file in its directory, including scripts and other
-    non-Markdown assets, so a copied skill works the same as a linked one.
+    non-Markdown assets, so a copied skill works the same as a linked one. A symlink
+    to a regular file is copied as that file's contents. Any other link is reported
+    as skipped.
 
 ## Open Decisions
 
