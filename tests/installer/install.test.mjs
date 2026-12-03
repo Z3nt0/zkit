@@ -1,6 +1,6 @@
 // Acceptance tests for install.mjs. Criterion numbers refer to
 // docs/specs/2026-09-06-portable-installer-design.md.
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -11,6 +11,13 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const SRC = path.resolve(here, 'fixture')
 const INSTALLER = path.resolve(here, '..', '..', 'install.mjs')
+const architectureFixture = path.join(SRC, 'rules/always/architecture.md')
+const originalArchitecture = fs.readFileSync(architectureFixture)
+
+after(() => {
+  assert.deepEqual(fs.readFileSync(architectureFixture), originalArchitecture,
+    'installer acceptance tests must preserve the checked-in fixture bytes')
+})
 
 function freshHome() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aihome-'))
@@ -85,15 +92,16 @@ test('AC7: second run writes nothing and reports current', () => {
 
 test('AC8: editing one source file rewrites exactly that file', () => {
   const home = freshHome()
-  run(home)
+  const source = freshHome()
+  fs.cpSync(SRC, source, { recursive: true })
+  run(home, ['--link-skills'], { source })
   const target = path.join(home, '.claude/rules/always/architecture.md')
   const before = fs.statSync(path.join(home, '.claude/rules/lang/csharp.md')).mtimeMs
-  fs.writeFileSync(path.join(SRC, 'rules/always/architecture.md'), '# Architecture\n\nEdited.\n')
-  const out = run(home).stdout
+  fs.writeFileSync(path.join(source, 'rules/always/architecture.md'), '# Architecture\n\nEdited.\n')
+  const out = run(home, ['--link-skills'], { source }).stdout
   assert.ok(read(target).includes('Edited'))
   assert.equal(fs.statSync(path.join(home, '.claude/rules/lang/csharp.md')).mtimeMs, before)
   assert.equal((out.match(/wrote/g) || []).length, 1, 'exactly one write')
-  fs.writeFileSync(path.join(SRC, 'rules/always/architecture.md'), '# Architecture\n')
 })
 
 test('AC9: --check writes nothing, exits 1 on drift and 0 when clean', () => {
