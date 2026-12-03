@@ -2,29 +2,26 @@
 
 **Prompt engineering is dead.**
 
-I describe what I want in my own words. I might mix languages, leave a sentence
-unfinished, or even type gibberish. The agent tells me what it understood, and I
-clear up anything it missed.
+I describe what I want directly to the agent doing the work. I don't need a
+separate chat to turn my idea into a polished prompt first. I might mix languages,
+leave a sentence unfinished, or use shorthand. The agent reads back a rough
+request, we work through missing decisions, and it continues with the work I've
+asked for. A clear, simple fix goes straight to work.
 
 If I say “let’s plan offline editing,” the agent might ask what should happen
 if two people edit the same field while offline. We decide which value to keep
 when they sync, then it writes the plan.
 
-I used to repeat the same instructions in every new chat. Ask who should have
-access before building. Run the tests and show me the results. Check the branch
-before telling me what’s next. I built zkit so I could write those instructions
-once.
+I might spend a week planning a project before writing code. The requirements,
+decisions, and implementation plan go into `docs/`. The project's `AGENTS.md`
+or `CLAUDE.md` points the agent to the relevant documents, so a new conversation
+can pick up that context.
 
-`AGENTS.md` sets my defaults, `rules/` holds guidance for specific kinds of code,
-and `skills/` gives the agent workflows for things I ask it to do often. The
-installer sets up Codex and Claude Code and makes the skills available to
-compatible harnesses.
-
-When I enable the prompt catcher, it counts phrases like “what’s next?” and
-commands like `$next` in the background. When a request keeps leading to the
-same steps, I put them in a `SKILL.md` and give it a cue I already use. The counts
-also show me which skills I use enough to refine. Dates and labels stay on my
-machine. Raw prompt text stays out of the records.
+zkit is my personal engineering toolkit for that process. `AGENTS.md` sets my
+defaults, `rules/` holds guidance for specific kinds of code, and `skills/` gives
+the agent workflows for planning, understanding a codebase, resuming work, and
+reviewing changes. The installer makes that shared guidance available across
+projects. Each project's docs keep its own context.
 
 ## Set up your agent
 
@@ -35,7 +32,7 @@ npx @z3nt0/zkit@latest
 ```
 
 You can also use `pnpm dlx @z3nt0/zkit@latest` or `bunx @z3nt0/zkit@latest`.
-To preview changes, run `npx @z3nt0/zkit@latest --check`. Before replacing an
+To preview changes, run `npx @z3nt0/zkit@latest --check`. Before replacing a
 regular instruction file, rule, or copied skill file, the installer saves the old
 contents next to it as a `.zkit-backup` file and reports the path. Repeat
 updates keep earlier backups. To restore your instructions, copy the backup
@@ -70,7 +67,13 @@ If I want people to switch tenants in my app, I start with:
 Shape restates what it understood, then asks who can switch into which tenants.
 We work through the decisions one at a time, and it writes the implementation
 plan. If I only want to check what it understood, I say “Describe my intent in
-your own words.”
+your own words.” It stops after the readback. If I ask only for a plan, it stops
+at the plan.
+
+I can also ask for a fix directly. If something important is unclear, the agent
+checks the code and asks about the missing decision before continuing with the
+work I requested. My corrections carry into implementation, tests, and review.
+I don't have to turn the conversation into another prompt or name a skill.
 
 If I come back to the branch a few days later, I ask:
 
@@ -103,10 +106,11 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$scout`](skills/scout/SKILL.md) | “Walk me through this repo.” | Explains how the repo works and points me to the code. |
 | [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
 | [`$challenge`](skills/challenge/SKILL.md) | “Give this PR a multi-model review.” | Independent reviewers examine the same revision, then the lead validates and categorizes their findings. Accepts a PR URL. |
-| [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or “Describe my intent.” | Reads back what I want and, when asked to plan, clarifies open decisions one at a time. |
+| [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or a rough change request. | Reads back what I want, clarifies missing decisions, and carries the agreed intent into the work I request. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
+| [`$skill-maker`](skills/skill-maker/SKILL.md) | “Make a skill from these prompts.” | Finds repeat workflows in selected history and recommends an existing skill, a refinement, or a new skill. |
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.
@@ -163,6 +167,12 @@ installing from a package cache.
 
 ## Prompt catcher
 
+When I enable the prompt catcher, it counts phrases like “what’s next?” and
+commands like `$next` in the background. When a request keeps leading to the
+same steps, I put them in a `SKILL.md` and give it a cue I already use. The counts
+also show me which skills I use enough to refine. Dates and labels stay on my
+machine. Raw prompt text stays out of the records.
+
 The catcher keeps using its original local storage so earlier counts stay
 available. Once you enable it, run this from the checkout to see your counts.
 
@@ -170,9 +180,30 @@ available. Once you enable it, run this from the checkout to see your counts.
 node prompt-stats.mjs report
 ```
 
-Pick a cue that shows up often and look for steps you keep repeating after it.
-If those steps form a workflow, write them in a `SKILL.md` with a short
-description of when the agent should use it.
+### Workflow bank
+
+Enable bookmarks on this machine alongside the prompt catcher hook.
+
+```sh
+node prompt-stats.mjs bank on
+node prompt-stats.mjs bank
+```
+
+When the hook provides a local transcript path, the catcher saves that path and
+a fingerprint of the original prompt. The text stays in your existing chat
+history. The bank lists its sources and counts. To see the original message
+locations in any accessible local Codex or Claude Code JSONL transcript, run
+`node prompt-stats.mjs bank "<absolute-transcript-path>"`.
+
+Run `$skill-maker Open the workflow bank` in Codex or
+`/skill-maker Open the workflow bank` in Claude Code. The agent looks for repeat
+requests and steps in the source conversations, including ordinary chats. It
+uses a Shape readback when one is present. You can also ask it to use the
+current conversation or supply examples directly. Ask it to write a
+`SKILL.md` once you see a candidate you want to keep.
+
+`node prompt-stats.mjs bank off` stops adding bookmarks. Earlier catcher
+counts remain available, and earlier bookmarks can still be opened.
 
 <details>
 <summary>Enable the catcher in Codex or Claude Code</summary>
@@ -197,6 +228,14 @@ you a total for unmatched prompts.
 Keep `AGENTS.md` under 200 lines and use `paths:` for scoped Claude rules.
 When editing a skill, update its scenarios in [`tests/skills/`](tests/skills/)
 and run its validator.
+
+The [Shape scenarios](tests/skills/shape/scenarios.md) include a preparation
+command for isolated workspaces and independent implementation checks. Run the
+requests in fresh agent sessions and record the responses against the pass
+criteria. `npm test` checks the preparation tooling; it does not launch agents.
+The [recorded behavioral run](tests/skills/shape/results/2026-12-03.md) passed all
+six natural-request scenarios in one Codex sample each. Repeated runs and Claude
+behavior remain unverified.
 
 ```sh
 npm run check
