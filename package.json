@@ -2,6 +2,7 @@
   "name": "@z3nt0/zkit",
   "version": "0.1.0",
   "description": "Global engineering instruction set and installer for Claude Code and Codex",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "zkit": "./install.mjs"

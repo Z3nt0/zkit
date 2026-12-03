@@ -231,3 +231,7 @@ npm publish --access public
 ```
 
 </details>
+
+## License
+
+zkit is available under the [MIT License](LICENSE).
