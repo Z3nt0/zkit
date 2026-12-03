@@ -20,6 +20,10 @@ const SKILLS_ONLY = flag('--skills-only')
 const REPO = val('--repo')
 const SRC = path.resolve(val('--source') ?? path.dirname(fileURLToPath(import.meta.url)))
 const HOME = process.env.HOME || process.env.USERPROFILE || os.homedir()
+const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR
+  ? path.resolve(process.env.CLAUDE_CONFIG_DIR)
+  : path.join(HOME, '.claude')
+const CLAUDE_LABEL = path.basename(CLAUDE_DIR)
 
 if (SKILLS_ONLY && flag('--repo')) {
   console.error('--skills-only cannot be combined with --repo')
@@ -46,6 +50,8 @@ const walk = d => fs.existsSync(d)
   ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
       e.isDirectory() ? walk(path.join(d, e.name)) : (e.name.endsWith('.md') ? [path.join(d, e.name)] : []))
   : []
+const walkFiles = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
+  e.isDirectory() ? walkFiles(path.join(d, e.name)) : e.isFile() ? [path.join(d, e.name)] : [])
 
 // ---------- instruction files (copied) ----------
 // mustBeRegularFile: Cowork skips a symlinked ~/.claude/CLAUDE.md, so that target
@@ -130,11 +136,11 @@ if (!SKILLS_ONLY) {
   const core = path.join(SRC, 'AGENTS.md')
   if (!fs.existsSync(core)) { console.error(`No AGENTS.md in source: ${SRC}`); process.exit(2) }
 
-  placeFile(core, path.join(HOME, '.claude', 'CLAUDE.md'), '.claude/CLAUDE.md', { mustBeRegularFile: true })
+  placeFile(core, path.join(CLAUDE_DIR, 'CLAUDE.md'), `${CLAUDE_LABEL}/CLAUDE.md`, { mustBeRegularFile: true })
   placeFile(core, path.join(HOME, '.codex', 'AGENTS.md'), '.codex/AGENTS.md')
 
   for (const rel of rulesRel) {
-    placeFile(path.join(srcRules, rel), path.join(HOME, '.claude', 'rules', rel),
+    placeFile(path.join(srcRules, rel), path.join(CLAUDE_DIR, 'rules', rel),
               'rules/' + rel.split(path.sep).join('/'), { mustBeRegularFile: true })
   }
 }
@@ -148,7 +154,7 @@ if (SKILLS_ONLY && !fs.statSync(srcSkills, { throwIfNoEntry: false })?.isDirecto
 const skillNames = fs.existsSync(srcSkills)
   ? fs.readdirSync(srcSkills, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
   : []
-const SKILL_DESTS = [path.join(HOME, '.claude', 'skills'), path.join(HOME, '.agents', 'skills')]
+const SKILL_DESTS = [path.join(CLAUDE_DIR, 'skills'), path.join(HOME, '.agents', 'skills')]
 
 for (const name of skillNames) {
   const target = path.join(srcSkills, name)
@@ -158,7 +164,7 @@ for (const name of skillNames) {
     // source will NOT reach it. Re-run the installer to update.
     for (const root of SKILL_DESTS) {
       const client = path.basename(path.dirname(root))
-      for (const f of walk(target)) {
+      for (const f of walkFiles(target)) {
         const rel = path.relative(target, f)
         placeFile(f, path.join(root, name, rel),
                   `${client}/skills/${name}/${rel.split(path.sep).join('/')}`,
@@ -197,7 +203,7 @@ for (const name of skillNames) {
 // ---------- orphans ----------
 if (!SKILLS_ONLY) {
   const known = new Set(rulesRel.map(r => r.split(path.sep).join('/')))
-  const destRules = path.join(HOME, '.claude', 'rules')
+  const destRules = path.join(CLAUDE_DIR, 'rules')
   for (const f of walk(destRules)) {
     const rel = path.relative(destRules, f).split(path.sep).join('/')
     if (!known.has(rel)) say('ORPHAN', 'rules/' + rel, 'loads but has no source here')
@@ -262,6 +268,7 @@ Project-specific only. Never restate the global zkit rules.
 // ---------- report ----------
 console.log(`source: ${SRC}`)
 console.log(`home:   ${HOME}`)
+console.log(`claude: ${CLAUDE_DIR}`)
 console.log(`skills: ${LINK_SKILLS ? 'symlinked to source' : 'copied (source is ephemeral; re-run to update)'}`)
 console.log('')
 for (const l of lines) console.log(l)

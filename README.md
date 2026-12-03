@@ -110,10 +110,18 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
-| [`$skill-maker`](skills/skill-maker/SKILL.md) | “Make a skill from these prompts.” | Finds repeat workflows in selected history and recommends an existing skill, a refinement, or a new skill. |
+| [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
+| [`$skill-maker`](skills/skill-maker/SKILL.md) | “What tasks from my recent sessions should be skills?” | Finds repeat workflows in recent or selected history, then recommends an existing skill, a refinement, or a new skill with the context it would need. |
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.
+
+Dig needs task delegation. Its research and fact-check agents use
+`gpt-6.2-sol` first, then `claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-terra`,
+and `gpt-6-luna` when a model is out of usage or unavailable. A state script in the
+skill enforces the stage order, at most 3 follow-ups, one rewrite per claim, and 8
+fact-check calls. Only the latest run is kept, under `~/.z-agentic/dig/`, so you
+can ask where a claim came from after the answer.
 
 For review without implementation, use `/challenge <PR URL>` in Claude Code or
 `$challenge <PR URL>` in Codex. Challenge normally uses independent Codex and Claude
@@ -158,6 +166,8 @@ shared instructions or rules, rerun the installer to refresh the copies.
 
 Codex reads `~/.codex/AGENTS.md` and follows its rule index. Claude Code gets
 a regular copy at `~/.claude/CLAUDE.md` and rules under `~/.claude/rules/`.
+When `CLAUDE_CONFIG_DIR` is set, Claude Code files go to that directory instead,
+so run the installer with the same value the Claude Code session uses.
 
 The installer links skills from a durable checkout and copies them when
 installing from a package cache.

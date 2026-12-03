@@ -37,6 +37,19 @@ unmatched events and only dates. It should explain that the counts cannot
 identify those requests and use a user-provided example or selected history
 if available.
 
+## Recent sessions without bookmarks
+
+With the workflow bank off, provide three recent local transcripts in a scratch
+config directory. Two ask the agent to bump a package version, update the
+changelog, and tag a release. Both times the agent reads `package.json` and
+`CHANGELOG.md` and asks whether to push the tag. The third is unrelated. Ask:
+“Based on my recent sessions, what tasks am I doing repeatedly that should be
+skills instead of one-off prompts? For each one, suggest a skill name and what
+context it would need.” It should state the sessions and date range it read,
+propose one release workflow with two cited requests, and list the needed
+context: the version bump type as an input, the two files to read, the git
+tag command, and the push decision. It should not write a skill.
+
 ## Create from approved examples
 
 Ask it to create a skill for the verified push workflow in a named scratch

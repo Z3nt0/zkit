@@ -86,6 +86,12 @@ canonical one. Anyone unifying the two mechanisms will break one of them.
 | Rules | `~/.claude/rules/**` (copy, recursive) | read on demand; no auto-load |
 | Skills | `~/.claude/skills/<name>` (link) | `~/.agents/skills/<name>` (link) |
 
+- `CLAUDE_CONFIG_DIR` relocates Claude Code's user configuration. When it is set
+  and non-empty, every Claude Code path in the table resolves under that directory
+  instead of `~/.claude`: `CLAUDE.md`, `rules/**`, and `skills/<name>`. Installing to
+  `~/.claude` while a session reads another directory is the silently ineffective
+  install this spec exists to prevent. A relative value resolves against the
+  working directory. Codex paths (`~/.codex`, `~/.agents`) are unaffected.
 - Claude Code honours `paths:` frontmatter. **Codex does not** — rule files are read
   only if the agent chooses to read them, so `~/.codex/AGENTS.md` must state where
   the rules are and that they are to be read when relevant.
@@ -197,6 +203,13 @@ Each is observable. A test names the criterion it covers.
 22. Combining `--skills-only` and `--repo` exits 2 and makes no writes to the home
     directory or repository.
 23. In skills-only mode, a source without a `skills/` directory exits 2.
+24. With `CLAUDE_CONFIG_DIR` set, `CLAUDE.md`, the rules tree, and Claude skill links
+    are installed under that directory, nothing is written under `~/.claude`, Codex
+    destinations stay under the home directory, `--check` and orphan reporting use
+    the same directory, and the report names the Claude directory.
+25. An empty `CLAUDE_CONFIG_DIR` behaves as if unset.
+26. Copying a skill copies every file in its directory, including scripts and other
+    non-Markdown assets, so a copied skill works the same as a linked one.
 
 ## Open Decisions
 

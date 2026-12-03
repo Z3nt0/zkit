@@ -143,6 +143,18 @@ test('counts Skill Maker commands and discovery requests without retaining examp
   assert.doesNotMatch(fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8'), /private-fixture-work/)
 })
 
+test('counts requests for which repeated tasks should become skills', t => {
+  const { capture, report } = setup(t)
+  assert.equal(capture('Based on my recent sessions, what tasks am I doing repeatedly that should be skills instead of one-off prompts?', 'recent').status, 0)
+  assert.equal(capture('Which of these could become a reusable skill?', 'become').status, 0)
+  assert.equal(capture('That bug should be fixed before the skills page ships', 'unrelated').status, 0)
+
+  const stats = report()
+  assert.equal(stats.cues['what should be skills'], 2)
+  assert.equal(stats.candidateSkills['skill-maker'], 2)
+  assert.equal(stats.unmatched, 1)
+})
+
 test('workflow bank bookmarks only opted-in events with an eligible source', t => {
   const { capture, dir, report, run } = setup(t)
   const source = path.join(dir, 'transcript.jsonl')

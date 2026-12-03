@@ -23,10 +23,15 @@ function freshHome() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aihome-'))
   return home
 }
+function homeEnv(home, extra = {}) {
+  const env = { ...process.env, HOME: home, USERPROFILE: home }
+  delete env.CLAUDE_CONFIG_DIR
+  return { ...env, ...extra }
+}
 function run(home, args = [], opts = {}) {
   try {
     const stdout = execFileSync(process.execPath, [INSTALLER, '--source', opts.source ?? SRC, ...args], {
-      env: { ...process.env, HOME: home, USERPROFILE: home },
+      env: homeEnv(home, opts.env),
       encoding: 'utf8',
     })
     return { code: 0, stdout }
@@ -179,7 +184,7 @@ test('AC16: --copy-skills survives removal of the source', () => {
   const tmpSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'src-'))
   fs.cpSync(SRC, tmpSrc, { recursive: true })
   execFileSync(process.execPath, [INSTALLER, '--source', tmpSrc, '--copy-skills'],
-    { env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8' })
+    { env: homeEnv(home), encoding: 'utf8' })
   const deployed = path.join(home, '.claude/skills/demoskill/SKILL.md')
   assert.ok(exists(deployed))
   assert.equal(isLink(path.join(home, '.claude/skills/demoskill')), false, 'must be a real directory')
@@ -192,7 +197,7 @@ test('AC17: an ephemeral source copies skills by default, no flag needed', () =>
   const tmpSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'npxlike-'))
   fs.cpSync(SRC, tmpSrc, { recursive: true })
   const out = execFileSync(process.execPath, [INSTALLER, '--source', tmpSrc],
-    { env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: 'utf8' })
+    { env: homeEnv(home), encoding: 'utf8' })
   assert.match(out, /skills: copied/, 'must detect ephemeral source')
   assert.equal(isLink(path.join(home, '.claude/skills/demoskill')), false)
 })
@@ -326,4 +331,49 @@ test('AC23: --skills-only reports a source without a skills directory', () => {
   assert.equal(result.code, 2)
   assert.match(result.stdout, /No skills directory in source/)
   assert.deepEqual(fs.readdirSync(home), [])
+})
+
+test('AC24: CLAUDE_CONFIG_DIR relocates every Claude Code destination', () => {
+  const home = freshHome()
+  const claudeDir = path.join(freshHome(), '.claude-second')
+  const env = { CLAUDE_CONFIG_DIR: claudeDir }
+
+  const first = run(home, [], { env }).stdout
+  assert.ok(first.includes(`claude: ${claudeDir}`), 'report must name the Claude directory')
+  assert.ok(fs.lstatSync(path.join(claudeDir, 'CLAUDE.md')).isFile(), 'claude core')
+  assert.equal(read(path.join(claudeDir, 'rules/lang/csharp.md')),
+               read(path.join(SRC, 'rules/lang/csharp.md')))
+  assert.equal(fs.realpathSync(path.join(claudeDir, 'skills/demoskill')),
+               fs.realpathSync(path.join(SRC, 'skills/demoskill')))
+  assert.equal(exists(path.join(home, '.claude')), false, 'must not write ~/.claude')
+  assert.ok(exists(path.join(home, '.codex/AGENTS.md')), 'codex core stays in home')
+  assert.ok(exists(path.join(home, '.agents/skills/demoskill')), 'codex skill stays in home')
+
+  assert.equal(run(home, ['--check'], { env, allowFail: true }).code, 0, 'check uses the same directory')
+  assert.equal(run(home, ['--check'], { allowFail: true }).code, 1, '~/.claude remains uninstalled')
+
+  const orphan = path.join(claudeDir, 'rules/always/gone.md')
+  fs.writeFileSync(orphan, '# stale\n')
+  assert.match(run(home, [], { env }).stdout, /ORPHAN\s+rules\/always\/gone\.md/)
+})
+
+test('AC25: an empty CLAUDE_CONFIG_DIR behaves as if unset', () => {
+  const home = freshHome()
+  run(home, [], { env: { CLAUDE_CONFIG_DIR: '' } })
+  assert.ok(exists(path.join(home, '.claude/CLAUDE.md')))
+})
+
+test('AC26: copying a skill includes its scripts and other non-Markdown files', () => {
+  const home = freshHome()
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'src-'))
+  fs.cpSync(SRC, source, { recursive: true })
+  const script = path.join(source, 'skills/demoskill/scripts/helper.mjs')
+  fs.mkdirSync(path.dirname(script), { recursive: true })
+  fs.writeFileSync(script, 'console.log("helper")\n')
+  run(home, ['--copy-skills'], { source })
+  for (const client of ['.claude', '.agents']) {
+    const deployed = path.join(home, client, 'skills/demoskill/scripts/helper.mjs')
+    assert.equal(read(deployed), 'console.log("helper")\n', `${client} must receive the script`)
+  }
+  fs.rmSync(source, { recursive: true, force: true })
 })

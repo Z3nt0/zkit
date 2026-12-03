@@ -41,3 +41,12 @@ chats. Skill Maker surfaces candidates for the user to review and writes a
 - When a bookmark is unavailable, Skill Maker can use the current chat,
   supplied examples, or explicitly selected history. It avoids copying
   private details into skill drafts.
+- Asking which tasks from recent sessions should become skills selects that
+  history. Skill Maker uses bookmarked sources first, then the harness's own
+  local transcripts ordered by last modification, and states the sessions and
+  date range it read. Without accessible transcripts it says so rather than
+  guessing from counts.
+- Each candidate states the context the skill would need: inputs the user
+  supplies each time, files, docs, and conventions it reads, tools, commands,
+  or connectors it uses, decisions to settle up front, and the result it
+  returns. Context seen in only one example is marked as such.

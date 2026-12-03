@@ -12,6 +12,7 @@ const hexDigest = /^[0-9a-f]{64}$/
 
 const cues = [
   ['skill-maker', 'make a skill from prompts', /\b(?:make|create|draft) (?:a (?:reusable )?)?skill from (?:(?:my|these|this|the) )?(?:prompts|conversation|chat|transcript)\b/],
+  ['skill-maker', 'what should be skills', /\b(?:should|could) (?:be|become|turn into) (?:a |new )?(?:reusable )?skills?\b/],
   ['tango', 'implement and independent review', /\b(?:implement|build|fix)\b.{0,120}\b(?:claude|codex)\b.{0,30}\breview\b/],
   ['challenge', 'multi-model review', /\bmulti[- ](?:model|provider) review\b/],
   ['challenge', 'adversarial review', /\badversarial review\b/],
