@@ -1,8 +1,8 @@
 # Shape skill
 
-Shape turns a rough feature, fix, or change request into a plan after an
-interactive requirements discussion. It supports an existing repository or a
-product idea whose repository is still unknown.
+Shape reads back intent, clarifies a rough software request before authorized
+action, or produces a plan when planning is requested. It supports an existing
+repository or a product idea whose repository is still unknown.
 
 ## Acceptance criteria
 
@@ -15,16 +15,46 @@ product idea whose repository is still unknown.
   they ask to plan, use the readback to frame the first material question or
   introduce the plan if the brief is already complete.
 - Reuse the user's answers and relevant repository evidence. Ask one unresolved
-  question at a time, starting with the decision that most affects the plan.
-  A complete brief can go straight to planning.
+  question at a time, starting with the decision that most affects the requested
+  work. A complete brief can proceed within the user's authorized scope.
 - For access and tenancy changes, clarify actors, scope, actions, boundaries,
   and permission ownership as relevant. Treat an analogy such as "Azure-like"
   as a prompt to clarify which behavior the user needs.
-- Present an implementation plan when material choices are resolved. Include
-  the agreed behavior, exclusions, acceptance criteria, ordered work, and
+- When planning is requested, present a plan once material choices are resolved.
+  Include the agreed behavior, exclusions, acceptance criteria, ordered work, and
   verification. Flag remaining low-risk assumptions.
-- The current provider plans by default. A user-requested T3 planner or plan
-  reviewer receives a standalone brief and read-only assignment.
-- Planning finishes with the plan. An approved plan can become a separate
-  implementation request, with Tango available for implementation and
+- For planning requests, the current provider plans by default. A user-requested
+  T3 planner or plan reviewer receives a standalone brief and read-only assignment.
+- A planning-only request finishes with the plan. An approved plan can become a
+  separate implementation request, with Tango available for implementation and
   independent review.
+
+## Natural requests and continuity
+
+The user should be able to describe a software change without preparing a prompt
+or naming a skill. Shared instructions own the default understanding behavior;
+Shape owns clarification and planning when needed.
+
+- For rough, mixed-language, or materially ambiguous software requests, briefly
+  read back the intended outcome and explicit constraints. Use available context
+  to resolve facts and ask only about material decisions that remain unclear.
+  Do not guess at an unclear term that changes behavior.
+- A clear, simple request proceeds directly within its authorized scope. It does
+  not need a readback, a planning interview, or another confirmation by default.
+- Skill selection follows the request's meaning. Intent-only requests still stop
+  after the readback; planning-only requests still stop at the plan. Clarifying an
+  implementation request does not add a separate planning approval requirement.
+  Existing approval requirements remain in force.
+- Carry the latest agreed goal, constraints, exclusions, acceptance criteria, and
+  corrections into authorized implementation, tests, and review. The user should
+  not need to copy or rewrite the brief. Update earlier interpretations when the
+  user corrects them, keeping unresolved choices explicit.
+- Reuse the conversation and existing task documents. Do not require a new file,
+  save history automatically, or launch implementation or reviewers solely because
+  clarification is complete. Include the agreed brief when a handoff is authorized.
+- When resuming, use accessible agreed context and verify relevant current state.
+  If a material decision cannot be recovered, ask for the missing context instead
+  of inventing it or restarting the whole interview.
+
+Out of scope: installer changes, prompt catcher changes, automatic history
+collection, new skills, and README edits.

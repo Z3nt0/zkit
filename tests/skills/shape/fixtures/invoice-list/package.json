@@ -1,0 +1,10 @@
+{
+  "name": "shape-invoice-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check src/invoice-filters.mjs",
+    "test": "node --test tests/invoice-filters.test.mjs"
+  }
+}

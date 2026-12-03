@@ -1,11 +1,16 @@
 ---
 name: shape
-description: Use when the user says "let's plan" or "plan this first" about a software change, asks to clarify its requirements, or asks you to restate their intent from a rough change brief.
+description: Use when a rough software change request needs clarification before action, the user asks to plan a change, or asks you to restate their intent.
 ---
 
 # Shape
 
 Read back a rough change request or turn it into a plan the user can approve.
+
+Match the requested scope without requiring a skill command. Clear, simple
+requests can proceed directly. Clarifying an implementation request does not
+require a separate planning request or an extra approval once material questions
+are resolved; continue the authorized work under the applicable repository rules.
 
 ## Read back the intent
 
@@ -22,9 +27,9 @@ the plan when the brief is complete.
 
 ## Clarify the request
 
-For planning requests, inspect relevant repository evidence read-only if
-available. If the repository is unknown, keep the plan at the product level and
-identify the code evidence still needed.
+For clarification before planning or implementation, inspect relevant repository
+evidence read-only if available. If the repository is unknown, keep the discussion
+at the product level and identify the code evidence still needed.
 
 1. Capture the goal, affected users, current behavior, requested behavior, and
    what success looks like. Reuse answers and verify repository facts before
@@ -56,7 +61,18 @@ identify the code evidence still needed.
    supply the decision brief, acceptance criteria, and relevant repository
    evidence. Reconcile the result before presenting the plan and report if the
    requested provider is unavailable.
-6. End with the plan. Treat a request to save the plan as permission to write
-   that artifact only. Begin implementation only on a subsequent explicit
-   request. If the user requests Tango for implementation, use the agreed
-   plan as the implementation and independent review brief.
+6. For a planning-only request, end with the plan. Treat a request to save the
+   plan as permission to write that artifact only. Begin implementation when
+   the user requests it, preserving any applicable approval requirements.
+
+## Carry the agreed intent forward
+
+Reuse the latest agreed goal, constraints, exclusions, acceptance criteria, and
+user corrections from the conversation or existing task documents. Replace
+superseded interpretations and keep unresolved decisions explicit. When resuming,
+check relevant current state and ask only for material context that is unavailable.
+
+Use that brief for authorized implementation, tests, and review so the user does
+not have to copy or rewrite it. Include it in any authorized handoff, including
+Tango when requested. Do not create a new file, collect history, or launch a
+reviewer merely because clarification is complete.

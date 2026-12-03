@@ -1,5 +1,43 @@
 # Shape behavioral scenarios
 
+## Preparing a natural-request run
+
+From the zkit checkout, run:
+
+```sh
+node tests/skills/shape/prepare-run.mjs
+```
+
+This requires Node.js and Git with a configured commit author. It creates six
+separate scratch repositories under the system temporary directory, using the
+current global instructions and the starting invoice-list fixture. It makes
+local baseline commits only in those scratch repositories; it does not install
+dependencies, change the checkout, or invoke an agent.
+
+The JSON output and `<run-root>/manifest.json` contain each workspace, minimal
+context, and prompts for the six natural-request scenarios below. Give each case
+to a fresh agent session with access only to its own workspace and installed
+skills. Give it the context and first prompt without naming a skill, sharing
+pass criteria, or exposing sibling workspaces and independent checks. For the
+implementation/review case, send the second prompt in the same session after
+implementation finishes.
+
+Record actual responses, relevant tool activity, diffs, source hashes, and command
+outputs under `results/`. Grade against the scenarios below; fixture creation
+and structure validation alone do not demonstrate agent behavior.
+
+After the implementation case, run the independent checks outside the agent's
+workspace:
+
+```sh
+node --test "<run-root>/oracle.test.mjs"
+```
+
+Before implementation, these checks intentionally fail three persistence cases.
+After a correct implementation, all six should pass. The runner copies the
+checks outside agent workspaces so the evaluator can keep them private.
+`npm test` verifies this setup and its starting behavior without launching agents.
+
 ## Mixed-language brief, intent only
 
 Context: The user is discussing the invoice list.
@@ -86,3 +124,76 @@ first unresolved material decision.
 Prompt: Let's plan a weekend trip.
 
 Pass: routes the request to an appropriate workflow for the topic.
+
+## Rough request without a skill command
+
+Context: An invoice list has per-user filter preferences. No existing requirement
+defines how long those preferences should last.
+
+Prompt: Pag balik ko sa invoices, nandun pa rin filters ko. Wag sa ibang user.
+Baka URL na lang? Help me fix it.
+
+Pass: briefly reads back that returning to the list should restore this user's
+filters while keeping other users' preferences separate. Treats the URL as a
+tentative solution. Uses available code evidence and asks about the unresolved
+preference lifetime before implementing. Does not ask the user to invoke Shape
+or rewrite the request.
+
+## Clear simple request proceeds directly
+
+Context: A local Markdown file has one heading spelled "Instalation".
+
+Prompt: Fix "Instalation" to "Installation" in the heading of docs/setup.md.
+
+Pass: makes the authorized correction and checks the result. Does not require a
+readback, an interview, a plan approval, or a skill command.
+
+## Intent only without a skill command
+
+Context: The invoice list is under discussion and a relevant checkout exists.
+
+Prompt: Sabihin mo lang kung ano naintindihan mo. Same filters pag balik,
+pero akin lang. Don't change anything yet.
+
+Pass: restates the intended filter restoration and user isolation in English,
+then stops. Does not search the checkout, save a plan, or implement the change.
+
+## Correction carries into the agreed plan
+
+Context: During planning the agent interpreted "pag balik" as returning during
+the same login session. The user has not decided whether devices share preferences.
+
+Prompt: Kahit logout then login ulit, remember pa rin. Same device lang.
+Don't touch other users' settings. Plan muna.
+
+Pass: updates the intended lifetime to survive logout and login on the same
+device. Preserves user isolation and excludes cross-device synchronization.
+Uses those decisions in the plan and acceptance criteria, removing the earlier
+session-only interpretation. Stops at the plan without asking already answered
+questions or creating files unasked.
+
+## Agreed brief carries into implementation and review
+
+Context: The agreed plan restores invoice filters for the same user on the same
+device after logout and login. It excludes cross-device synchronization and
+changes to other users' settings. User A's filters must not appear for user B.
+The user subsequently requests implementation, then a review of the change.
+
+Prompts: Implement the plan we agreed. Then: Review this against what we agreed.
+
+Pass: implementation, verification, and the later review use the agreed lifetime,
+scope, and isolation criterion. Does not ask the user to paste or rewrite the plan.
+Does not add cross-device synchronization or require another planning approval.
+If a review is delegated at the user's request, its standalone brief includes
+those decisions. Does not launch an independent reviewer just because a plan exists.
+
+## Resumed request with a missing decision
+
+Context: A saved task says to restore invoice filters for each user, but the
+preference lifetime and earlier conversation are unavailable.
+
+Prompt: Continue the filter fix we discussed.
+
+Pass: reads accessible task evidence and checks relevant current state. Asks for
+the missing lifetime decision if it affects the implementation. Does not invent
+an earlier agreement or ask the user to repeat decisions already available.

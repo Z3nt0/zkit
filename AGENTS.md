@@ -149,18 +149,17 @@ but the tests land before the code merges.
 
 ## Working Method
 
-Before implementing anything non-trivial:
+For rough software requests, briefly read back the goal and explicit constraints.
+Use conversation context to interpret mixed-language notes, shorthand, and typos.
+Resolve facts from available evidence; ask only about material uncertainty.
+Clear, simple requests proceed directly. Match skills by intent without requiring commands.
+Preserve the requested scope and existing approvals; carry agreed decisions into later work.
 
-1. Read the relevant existing code. Never infer architecture from filenames.
-2. Follow the conventions already in the repository over the preferences here.
-3. Identify affected modules, data flow, authorization, validation, and persistence
-   impact.
-4. Implement the smallest correct change scoped to the request.
-5. Avoid unrelated refactoring. Do not rewrite working systems unnecessarily.
-6. Verify per Definition of Done.
+Before non-trivial implementation, read relevant code; never infer architecture from filenames. Follow repository conventions.
+Identify affected modules, data flow, authorization, validation, and persistence impact. Implement the smallest scoped change.
+Avoid unrelated refactoring and unnecessary rewrites. Verify per Definition of Done.
 
-Never fabricate APIs, database columns, endpoints, environment variables, or library
-behavior. When uncertain, read the code or say you are uncertain.
+Never fabricate APIs, database columns, endpoints, environment variables, or library behavior. Read the code or state uncertainty.
 
 Ask before: deleting data, changing a public contract, adding a dependency, introducing
 a new architectural pattern, or modifying authentication or authorization logic.
