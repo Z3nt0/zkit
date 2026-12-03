@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -157,9 +158,13 @@ function requireModel(state) {
 function status(state) {
   const current = phase(state)
   const result = { phase: current }
-  if (current === 'research') result.pending = pendingTopics(state)
+  if (current === 'research') {
+    const dispatched = new Set(openDispatches(state, 'research').map(entry => entry.topic))
+    result.pending = pendingTopics(state).filter(id => !dispatched.has(id))
+  }
   if (current === 'factcheck') {
-    result.unchecked = uncheckedClaims(state).map(claim => claim.id)
+    const assigned = assignedClaims(state)
+    result.unchecked = uncheckedClaims(state).filter(claim => !assigned.has(claim.id)).map(claim => claim.id)
     result.rewritable = rewritable(state).map(claim => claim.id)
     result.remainingCalls = MAX_FACT_CHECKS - reservedChecks(state)
   }
@@ -170,7 +175,7 @@ function status(state) {
 
 function addDispatch(state, fields) {
   state.dispatchCount += 1
-  const entry = { id: `d${state.dispatchCount}`, status: 'open', model: requireModel(state), ...fields }
+  const entry = { id: `${state.run}-d${state.dispatchCount}`, status: 'open', model: requireModel(state), ...fields }
   state.dispatches.push(entry)
   return entry
 }
@@ -190,6 +195,7 @@ function start(file) {
   const subtopics = list(input.subtopics, 'subtopics', topic)
   if (subtopics.length < 1 || subtopics.length > MAX_SUBTOPICS) reject(`A plan needs 1 to ${MAX_SUBTOPICS} sub-topics.`)
   const state = {
+    run: crypto.randomUUID().split('-')[0],
     question: text(input.question, 'question'),
     clarifications: optionalList(input.clarifications, 'clarifications', text),
     outOfScope: optionalList(input.outOfScope, 'outOfScope', text),

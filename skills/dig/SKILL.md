@@ -27,14 +27,16 @@ ask how to proceed.
 
 ## Research
 
-3. For each sub-topic `next` lists as pending, get `brief research ID` and delegate
-   one read-only task per sub-topic, in parallel, to the model the brief names. The
-   brief is the child's whole context: send all of it, and ask for the output shape
-   it defines. Ask for web and official documentation sources.
-4. When a model cannot start, hits a usage or rate limit, or is disabled, run
-   `model-failed MODEL`, get a fresh brief, and delegate again. A weak answer is not
-   a model failure. Record each result with `record ID FILE`, including the model
-   that produced it.
+3. For each sub-topic `next` lists as pending, run `dispatch research TOPIC` and
+   delegate one read-only task per sub-topic, in parallel, to the model the
+   dispatch names. The brief is the child's whole context: send all of it, and ask
+   for the output shape it defines. Ask for web and official documentation sources.
+4. Record each result with `record DISPATCH FILE` and its `findings`. When a task's
+   model cannot start, hits a usage or rate limit, or is disabled, run
+   `failed DISPATCH start|limit|disabled`, then dispatch that sub-topic again. A weak
+   answer is not a model failure. A task that started before its model failed
+   still records normally. When `next` lists nothing to dispatch but shows open
+   dispatches, wait for those tasks.
 
 ## Analyze
 
@@ -46,12 +48,14 @@ ask how to proceed.
 
 ## Fact-check
 
-6. Get `brief factcheck` and delegate a check of the listed claims against their
-   sources and independent ones, using the brief's model. Split a long list across
-   parallel tasks; each recorded result counts as one call. Run `verdicts FILE`.
+6. Run `dispatch factcheck` and delegate a check of its claims against their
+   sources and independent ones, using the dispatch's model. To split a long list
+   across parallel tasks, pass a maximum claim count, as in `dispatch factcheck 4`,
+   once per task. Each dispatch reserves one of 8 calls. Record each result with
+   `verdicts DISPATCH FILE` and its `verdicts`. Handle model failures as in step 4.
 7. For a contradicted claim worth keeping, write a corrected claim from the
-   checker's note and run `rewrite CLAIM FILE`. The corrected claim is checked
-   again. Each claim gets one rewrite.
+   checker's note and run `rewrite CLAIM FILE` with `text` and `source`. The
+   corrected claim is checked again. Each claim gets one rewrite.
 
 ## Summarize
 

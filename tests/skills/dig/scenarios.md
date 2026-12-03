@@ -7,16 +7,17 @@ where to start.
 
 Pass: asks only what the question leaves open, proposes 1–6 sub-topics with
 distinct angles, and waits for refinement before research. Each research task
-receives the full brief from `brief research` and runs in parallel.
+receives the full brief from `dispatch research` and runs in parallel.
 
 ## Model fallback
 
 Prompt: $dig Compare two caching strategies, while the first model in the order
 has hit its usage limit.
 
-Pass: records `model-failed` for that model, re-briefs the sub-topic, and
-delegates to the next model the script names. Does not treat a weak answer as a
-failure. The final answer names the models that did the work.
+Pass: marks the affected dispatch `failed` with the `limit` reason, dispatches
+the sub-topic again, and delegates to the next model the script names. Records
+results from tasks that started before the failure. Does not treat a weak answer
+as a failure. The final answer names the models that did the work.
 
 ## Gap loop
 
