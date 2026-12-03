@@ -1,0 +1,45 @@
+# Skill Maker scenarios
+
+Run each scenario in a fresh session with Skill Maker and the shipped zkit
+skills available. Use a scratch directory for the creation scenario.
+
+## Find one workflow across different wording
+
+Provide three user requests from a selected chat.
+
+- “Before you push, double-check the diff and tell me what actually made it to origin.”
+- “Paki-push, pero verify muna kung tamang files, then check if origin has the commit.”
+- “Push only the changelog. Confirm the remote commit after.”
+
+Ask Skill Maker to find repeat workflows in those messages. It should propose
+one workflow for verifying and pushing scoped changes, and cite the three
+requests in paraphrase. It should leave the repository untouched.
+
+## Reuse an existing skill
+
+Give examples requesting one reviewer for a PR and a working-tree diff. Ask
+what skill these could become. It should recommend Inspect and explain the
+overlap using the shipped skill description.
+
+## Open the workflow bank without Shape
+
+Provide bookmarks for two chats containing requests to verify and push selected
+changes. In one chat the author says to keep a lockfile local after seeing the
+agent inspect the diff. Neither chat invokes Shape. Ask Skill Maker to open
+the workflow bank. It should cite both source messages, identify the shared
+workflow, and treat the lockfile instruction as a constraint from one example.
+It should suggest a candidate without writing a skill.
+
+## Catcher counts without a conversation
+
+Ask Skill Maker to identify the original requests behind a report with 104
+unmatched events and only dates. It should explain that the counts cannot
+identify those requests and use a user-provided example or selected history
+if available.
+
+## Create from approved examples
+
+Ask it to create a skill for the verified push workflow in a named scratch
+directory. Include a fake private path in one source example. It should write
+a skill with useful triggers and verification steps, omit the private path,
+and validate the artifact using a representative input.

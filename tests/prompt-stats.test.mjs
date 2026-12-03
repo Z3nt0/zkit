@@ -11,20 +11,23 @@ const script = fileURLToPath(new URL('../prompt-stats.mjs', import.meta.url))
 function setup(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'z-agentic-prompt-test-'))
   t.after(() => {
-    fs.rmSync(path.join(dir, 'events.jsonl'), { force: true })
+    for (const file of ['events.jsonl', 'workflow-bank.enabled', 'transcript.jsonl']) {
+      fs.rmSync(path.join(dir, file), { force: true })
+    }
     fs.rmdirSync(dir)
   })
-  const run = (command, input) => spawnSync(process.execPath, [script, command], {
+  const run = (command, input, ...args) => spawnSync(process.execPath, [script, command, ...args], {
     env: { ...process.env, Z_AGENTIC_PROMPT_STATS_DIR: dir },
     encoding: 'utf8',
     input,
   })
-  const capture = (prompt, turnId) => run('capture', JSON.stringify({
+  const capture = (prompt, turnId, transcriptPath) => run('capture', JSON.stringify({
     hook_event_name: 'UserPromptSubmit',
     session_id: 'fixture-session',
     turn_id: turnId,
     cwd: '/private/fixture-path',
     prompt,
+    transcript_path: transcriptPath,
   }))
   const report = () => {
     const result = run('report')
@@ -124,4 +127,87 @@ test('counts separate Claude prompt submissions without a turn ID', t => {
   const stats = report()
   assert.equal(stats.turns, 2)
   assert.equal(stats.explicitMentions.shape, 2)
+})
+
+test('counts Skill Maker commands and discovery requests without retaining examples', t => {
+  const { capture, dir, report } = setup(t)
+  assert.equal(capture('$skill-maker Use this conversation', 'codex-maker').status, 0)
+  assert.equal(capture('/skill-maker Use the attached transcript', 'claude-maker').status, 0)
+  assert.equal(capture('Make a skill from these prompts about private-fixture-work', 'make').status, 0)
+  assert.equal(capture('Tell me how to make a skill in this game', 'unrelated').status, 0)
+
+  const stats = report()
+  assert.equal(stats.explicitMentions['skill-maker'], 2)
+  assert.equal(stats.candidateSkills['skill-maker'], 1)
+  assert.equal(stats.unmatched, 1)
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8'), /private-fixture-work/)
+})
+
+test('workflow bank bookmarks only opted-in events with an eligible source', t => {
+  const { capture, dir, report, run } = setup(t)
+  const source = path.join(dir, 'transcript.jsonl')
+  capture('An older prompt', 'before', source)
+  assert.equal(run('bank', undefined, 'on').status, 0)
+  capture('Paki-check the invoice first', 'during', source)
+  capture('Paki-check the invoice first', 'during', source)
+  capture('No transcript', 'missing')
+  capture('Remote transcript', 'remote', '//remote/transcript.jsonl')
+  assert.equal(run('bank', undefined, 'off').status, 0)
+  capture('A later prompt', 'after', source)
+
+  const result = run('bank')
+  assert.equal(result.status, 0, result.stderr)
+  const bank = JSON.parse(result.stdout)
+  assert.equal(bank.enabled, false)
+  assert.equal(bank.withoutBookmark, 4)
+  assert.deepEqual(bank.sources, [{ path: source, bookmarks: 1 }])
+  assert.equal(report().turns, 5)
+  const raw = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8')
+  assert.doesNotMatch(raw, /older prompt|Paki-check|No transcript|later prompt|\/\/remote/)
+})
+
+test('workflow bank finds selected user messages and omits their text', t => {
+  const { capture, dir, run } = setup(t)
+  assert.equal(run('bank', undefined, 'on').status, 0)
+  const source = path.join(dir, 'transcript.jsonl')
+  const prompt = 'Paki-check the invoice first'
+  capture(prompt, 'codex', source)
+  capture('Another wording', undefined, source)
+  capture('Message absent from transcript', 'missing', source)
+  fs.writeFileSync(source, [
+    '{damaged',
+    JSON.stringify({ type: 'event_msg', payload: { type: 'item_completed', item: { type: 'UserMessage', content: [{ type: 'text', text: prompt }] } } }),
+    JSON.stringify({ type: 'response_item', payload: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: prompt }] } }),
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'Another wording' } }),
+    JSON.stringify({ type: 'user', isMeta: true, message: { role: 'user', content: prompt } }),
+    JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: prompt }] } }),
+  ].join('\n'))
+
+  const result = run('bank', undefined, source)
+  assert.equal(result.status, 0, result.stderr)
+  const evidence = JSON.parse(result.stdout)
+  assert.deepEqual(evidence, { path: source, promptLines: [2, 4, 6], unresolved: 1 })
+  assert.doesNotMatch(result.stdout, /Paki-check|Another wording|absent from transcript/)
+
+  fs.rmSync(source)
+  const missing = run('bank', undefined, source)
+  assert.equal(missing.status, 0, missing.stderr)
+  assert.deepEqual(JSON.parse(missing.stdout), { path: source, promptLines: [], unresolved: 3, unavailable: true })
+})
+
+test('workflow bank can use a selected transcript before any bookmarks exist', t => {
+  const { dir, run } = setup(t)
+  const source = path.join(dir, 'transcript.jsonl')
+  fs.writeFileSync(source, [
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'Original local message' } }),
+    JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'Tool output' }] } }),
+    JSON.stringify({ type: 'event_msg', payload: { type: 'user_message', message: 'Older Codex user event' } }),
+    JSON.stringify({ type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Injected user context' }] } }),
+  ].join('\n'))
+
+  const result = run('bank', undefined, source)
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), { path: source, promptLines: [1, 3], unresolved: 0, mode: 'selected-transcript' })
+  assert.doesNotMatch(result.stdout, /Original local message|Tool output/)
+  assert.equal(fs.existsSync(path.join(dir, 'events.jsonl')), false)
 })
