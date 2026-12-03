@@ -45,10 +45,49 @@ const walk = d => fs.existsSync(d)
 // mustBeRegularFile: Cowork skips a symlinked ~/.claude/CLAUDE.md, so that target
 // must be a real copy. No such restriction applies to ~/.codex/AGENTS.md, where a
 // symlink to the source is preferable: it cannot go stale between installs.
+function backupFile(file) {
+  const base = file + '.zkit-backup'
+  for (let suffix = 0; ; suffix++) {
+    const backup = suffix === 0 ? base : `${base}.${suffix}`
+    try {
+      fs.copyFileSync(file, backup, fs.constants.COPYFILE_EXCL)
+      return backup
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error
+    }
+  }
+}
+
+function installCopy(src, dest) {
+  const staged = path.join(path.dirname(dest), `.zkit-install-${crypto.randomUUID()}`)
+  fs.copyFileSync(src, staged, fs.constants.COPYFILE_EXCL)
+  try {
+    fs.renameSync(staged, dest)
+  } finally {
+    fs.rmSync(staged, { force: true })
+  }
+}
+
 function placeFile(srcFile, destFile, label, { mustBeRegularFile = false } = {}) {
   let st = null
-  try { st = fs.lstatSync(destFile) } catch { st = null }
+  try {
+    st = fs.lstatSync(destFile)
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      drift++
+      failed++
+      say('FAILED', label, `could not inspect destination (${error.code})`)
+      return
+    }
+  }
   const linked = st?.isSymbolicLink()
+
+  if (st && !st.isFile() && !linked) {
+    drift++
+    failed++
+    say(CHECK ? 'STALE' : 'CONFLICT', label, 'destination is not a regular file or symlink')
+    return
+  }
 
   if (linked && !mustBeRegularFile) {
     let resolves = false
@@ -64,10 +103,19 @@ function placeFile(srcFile, destFile, label, { mustBeRegularFile = false } = {})
   if (same) { say('current', label); return }
   drift++
   if (CHECK) { say(st ? 'STALE' : 'MISSING', label, linked ? 'is a symlink; Cowork skips it' : ''); return }
-  fs.mkdirSync(path.dirname(destFile), { recursive: true })
-  if (linked) fs.rmSync(destFile)
-  fs.copyFileSync(srcFile, destFile)
-  say('wrote', label, linked ? 'replaced symlink' : '')
+  let backup
+  try {
+    fs.mkdirSync(path.dirname(destFile), { recursive: true })
+    if (st?.isFile()) backup = backupFile(destFile)
+    if (st) installCopy(srcFile, destFile)
+    else fs.copyFileSync(srcFile, destFile, fs.constants.COPYFILE_EXCL)
+    say('wrote', label, backup ? `previous file saved to ${backup}` : linked ? 'replaced symlink' : '')
+  } catch (error) {
+    failed++
+    say('FAILED', label, backup
+      ? `could not install (${error.code}); previous file saved to ${backup}`
+      : `could not back up or install (${error.code}); destination left untouched`)
+  }
 }
 
 const core = path.join(SRC, 'AGENTS.md')

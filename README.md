@@ -31,9 +31,11 @@ npx @z3nt0/zkit@latest
 ```
 
 You can also use `pnpm dlx @z3nt0/zkit@latest` or `bunx @z3nt0/zkit@latest`.
-If you already have custom agent instructions, run
-`npx @z3nt0/zkit@latest --check` first to see what differs. Rerun the install
-command to update, then start a fresh agent session.
+To preview changes, run `npx @z3nt0/zkit@latest --check`. Before replacing an
+regular instruction file, rule, or copied skill file, the installer saves the old
+contents next to it as a `.zkit-backup` file and reports the path. Repeat
+updates keep earlier backups. To restore your instructions, copy the backup
+over the installed file. Start a fresh agent session after installing.
 
 ### Using a harness
 

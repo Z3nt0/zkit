@@ -188,3 +188,62 @@ test('AC17: an ephemeral source copies skills by default, no flag needed', () =>
   assert.match(out, /skills: copied/, 'must detect ephemeral source')
   assert.equal(isLink(path.join(home, '.claude/skills/demoskill')), false)
 })
+
+test('AC18: backups preserve existing files and previous backups across installs', () => {
+  const home = freshHome()
+  const targets = [
+    '.claude/CLAUDE.md',
+    '.codex/AGENTS.md',
+    '.claude/rules/lang/csharp.md',
+    '.agents/skills/demoskill/SKILL.md',
+  ]
+  run(home, ['--copy-skills'])
+
+  for (const relative of targets) {
+    const dest = path.join(home, relative)
+    assert.equal(exists(dest + '.zkit-backup'), false)
+    fs.writeFileSync(dest, 'Personal instructions\r\n')
+  }
+
+  assert.equal(run(home, ['--copy-skills', '--check'], { allowFail: true }).code, 1)
+  for (const relative of targets) {
+    const dest = path.join(home, relative)
+    assert.equal(read(dest), 'Personal instructions\r\n')
+    assert.equal(exists(dest + '.zkit-backup'), false)
+  }
+
+  const { stdout } = run(home, ['--copy-skills'])
+  for (const relative of targets) {
+    const dest = path.join(home, relative)
+    assert.ok(stdout.includes(dest + '.zkit-backup'))
+    assert.deepEqual(fs.readFileSync(dest + '.zkit-backup'), Buffer.from('Personal instructions\r\n'))
+    assert.notEqual(read(dest), 'Personal instructions\r\n')
+  }
+
+  const claude = path.join(home, targets[0])
+  fs.writeFileSync(claude, 'My next draft\n')
+  run(home, ['--copy-skills'])
+  run(home, ['--copy-skills'])
+  assert.equal(read(claude + '.zkit-backup'), 'Personal instructions\r\n')
+  assert.equal(read(claude + '.zkit-backup.1'), 'My next draft\n')
+  assert.equal(exists(claude + '.zkit-backup.2'), false)
+})
+
+test('AC19: replacing instructions preserves shared link targets', () => {
+  const home = freshHome()
+  const personal = path.join(home, 'personal.md')
+  const claude = path.join(home, '.claude/CLAUDE.md')
+  const codex = path.join(home, '.codex/AGENTS.md')
+  fs.writeFileSync(personal, 'Shared personal instructions\n')
+  fs.mkdirSync(path.dirname(claude))
+  fs.mkdirSync(path.dirname(codex))
+  fs.symlinkSync(personal, claude)
+  fs.linkSync(personal, codex)
+
+  run(home, ['--copy-skills'])
+  assert.equal(read(personal), 'Shared personal instructions\n')
+  assert.equal(isLink(claude), false)
+  assert.equal(read(claude), read(path.join(SRC, 'AGENTS.md')))
+  assert.equal(read(codex), read(path.join(SRC, 'AGENTS.md')))
+  assert.equal(read(codex + '.zkit-backup'), 'Shared personal instructions\n')
+})

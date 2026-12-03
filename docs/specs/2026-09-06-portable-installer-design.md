@@ -116,6 +116,10 @@ a working copy is the dangerous outcome.
 2. **Instruction files** — compare each source file to its destination by content
    hash; write only what differs; create parent directories; replace a linked
    `~/.claude/CLAUDE.md` with a regular file.
+   Before replacing an existing regular file, save its original bytes next to it
+   as a `.zkit-backup` file. Use a numbered suffix when a backup already exists.
+   Report the backup path and leave the destination intact if backing up fails.
+   Replacing an allowed symlink leaves its target untouched.
 3. **Skills** — for each `skills/<name>`, ensure a symlink at both client paths
    targeting the canonical directory. If a destination exists and is not a link to
    that target, stop and report the conflict without overwriting.
@@ -172,6 +176,11 @@ Each is observable. A test names the criterion it covers.
 14. `--repo` on a repository that already has a root `CLAUDE.md` or `docs/AGENTS.md`
     modifies neither and reports both as skipped.
 15. Every run prints a summary naming each payload and its outcome.
+18. The installer preserves the previous contents of replaced instruction files,
+    rules, and copied skills. An update preserves earlier backups. A fresh install,
+    identical repeat install, and `--check` create no backups.
+19. Replacing an instruction symlink or hard-linked file leaves the original
+    target or other hard link intact.
 
 ## Open Decisions
 
