@@ -18,7 +18,7 @@ function freshHome() {
 }
 function run(home, args = [], opts = {}) {
   try {
-    const stdout = execFileSync(process.execPath, [INSTALLER, '--source', SRC, ...args], {
+    const stdout = execFileSync(process.execPath, [INSTALLER, '--source', opts.source ?? SRC, ...args], {
       env: { ...process.env, HOME: home, USERPROFILE: home },
       encoding: 'utf8',
     })
@@ -246,4 +246,76 @@ test('AC19: replacing instructions preserves shared link targets', () => {
   assert.equal(read(claude), read(path.join(SRC, 'AGENTS.md')))
   assert.equal(read(codex), read(path.join(SRC, 'AGENTS.md')))
   assert.equal(read(codex + '.zkit-backup'), 'Shared personal instructions\n')
+})
+
+test('AC20: --skills-only installs both skills from a standalone source', () => {
+  const home = freshHome()
+  const source = freshHome()
+  fs.cpSync(path.join(SRC, 'skills'), path.join(source, 'skills'), { recursive: true })
+
+  run(home, ['--skills-only', '--copy-skills'], { source })
+
+  for (const client of ['.claude', '.agents']) {
+    const skill = path.join(client, 'skills/demoskill/SKILL.md')
+    assert.equal(read(path.join(home, skill)), read(path.join(SRC, 'skills/demoskill/SKILL.md')))
+  }
+  assert.deepEqual(fs.readdirSync(path.join(home, '.claude')), ['skills'])
+  assert.equal(exists(path.join(home, '.codex')), false)
+})
+
+test('AC21: --skills-only skips existing instructions and checks only skill drift', () => {
+  const home = freshHome()
+  const instructions = [
+    '.claude/CLAUDE.md',
+    '.codex/AGENTS.md',
+    '.claude/rules/lang/csharp.md',
+    '.claude/rules/personal.md',
+  ]
+  const original = 'Personal instructions\r\n'
+  for (const relative of instructions) {
+    const file = path.join(home, relative)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, original)
+  }
+
+  const args = ['--skills-only', '--link-skills']
+  const missing = run(home, [...args, '--check'], { allowFail: true })
+  assert.equal(missing.code, 1)
+  assert.match(missing.stdout, /MISSING .*\.claude\/skills\/demoskill/)
+  assert.equal(exists(path.join(home, '.claude/skills')), false)
+  assert.equal(exists(path.join(home, '.agents')), false)
+
+  run(home, args)
+  assert.ok(isLink(path.join(home, '.claude/skills/demoskill')))
+  assert.ok(isLink(path.join(home, '.agents/skills/demoskill')))
+  const current = run(home, [...args, '--check'])
+  for (const relative of instructions) {
+    const file = path.join(home, relative)
+    assert.equal(read(file), original)
+    assert.equal(exists(file + '.zkit-backup'), false)
+    assert.equal(missing.stdout.includes(path.basename(relative)), false)
+    assert.equal(current.stdout.includes(path.basename(relative)), false)
+  }
+  assert.equal(run(home, ['--check'], { allowFail: true }).code, 1)
+})
+
+test('AC22: --skills-only rejects repository wiring before writing any files', () => {
+  const home = freshHome()
+  const repo = freshHome()
+  const result = run(home, ['--skills-only', '--repo', repo], { allowFail: true })
+
+  assert.equal(result.code, 2)
+  assert.match(result.stdout, /--skills-only cannot be combined with --repo/)
+  assert.deepEqual(fs.readdirSync(home), [])
+  assert.deepEqual(fs.readdirSync(repo), [])
+})
+
+test('AC23: --skills-only reports a source without a skills directory', () => {
+  const home = freshHome()
+  const source = freshHome()
+  const result = run(home, ['--skills-only', '--check'], { source, allowFail: true })
+
+  assert.equal(result.code, 2)
+  assert.match(result.stdout, /No skills directory in source/)
+  assert.deepEqual(fs.readdirSync(home), [])
 })

@@ -134,6 +134,14 @@ a working copy is the dangerous outcome.
 All comparisons, no writes. Exit 0 when everything matches, 1 when anything differs.
 Suitable for a shell profile.
 
+### `--skills-only`
+
+Install the skills into both clients using the normal copy or link behavior.
+This mode takes its source from `skills/` and leaves global instructions and rules
+alone. With `--check`, it reports only skill status and makes no writes.
+`--repo` requests project instruction files, so combining the flags exits with
+code 2 before any writes.
+
 ### `--repo <path>`
 
 1. Verify the path exists and is a repository.
@@ -181,6 +189,14 @@ Each is observable. A test names the criterion it covers.
     identical repeat install, and `--check` create no backups.
 19. Replacing an instruction symlink or hard-linked file leaves the original
     target or other hard link intact.
+20. `--skills-only` installs skills in both clients from a source with just
+    `skills/` and leaves global instructions and rule files untouched, including
+    on a bare machine.
+21. `--skills-only --check` exits 1 for missing skills and 0 when skills are
+    current, ignores instruction and rule drift, and makes no writes.
+22. Combining `--skills-only` and `--repo` exits 2 and makes no writes to the home
+    directory or repository.
+23. In skills-only mode, a source without a `skills/` directory exits 2.
 
 ## Open Decisions
 

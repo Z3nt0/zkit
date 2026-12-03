@@ -16,9 +16,15 @@ const flag = n => argv.includes(n)
 const val = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined }
 
 const CHECK = flag('--check')
+const SKILLS_ONLY = flag('--skills-only')
 const REPO = val('--repo')
 const SRC = path.resolve(val('--source') ?? path.dirname(fileURLToPath(import.meta.url)))
 const HOME = process.env.HOME || process.env.USERPROFILE || os.homedir()
+
+if (SKILLS_ONLY && flag('--repo')) {
+  console.error('--skills-only cannot be combined with --repo')
+  process.exit(2)
+}
 
 // Skills are symlinked so the deployed copy cannot drift from canonical — but that
 // only holds when the source outlives the install. Run via `npx`, the source is a
@@ -118,21 +124,27 @@ function placeFile(srcFile, destFile, label, { mustBeRegularFile = false } = {})
   }
 }
 
-const core = path.join(SRC, 'AGENTS.md')
-if (!fs.existsSync(core)) { console.error(`No AGENTS.md in source: ${SRC}`); process.exit(2) }
-
-placeFile(core, path.join(HOME, '.claude', 'CLAUDE.md'), '.claude/CLAUDE.md', { mustBeRegularFile: true })
-placeFile(core, path.join(HOME, '.codex', 'AGENTS.md'), '.codex/AGENTS.md')
-
 const srcRules = path.join(SRC, 'rules')
-const rulesRel = walk(srcRules).map(f => path.relative(srcRules, f))
-for (const rel of rulesRel) {
-  placeFile(path.join(srcRules, rel), path.join(HOME, '.claude', 'rules', rel),
-            'rules/' + rel.split(path.sep).join('/'), { mustBeRegularFile: true })
+const rulesRel = SKILLS_ONLY ? [] : walk(srcRules).map(f => path.relative(srcRules, f))
+if (!SKILLS_ONLY) {
+  const core = path.join(SRC, 'AGENTS.md')
+  if (!fs.existsSync(core)) { console.error(`No AGENTS.md in source: ${SRC}`); process.exit(2) }
+
+  placeFile(core, path.join(HOME, '.claude', 'CLAUDE.md'), '.claude/CLAUDE.md', { mustBeRegularFile: true })
+  placeFile(core, path.join(HOME, '.codex', 'AGENTS.md'), '.codex/AGENTS.md')
+
+  for (const rel of rulesRel) {
+    placeFile(path.join(srcRules, rel), path.join(HOME, '.claude', 'rules', rel),
+              'rules/' + rel.split(path.sep).join('/'), { mustBeRegularFile: true })
+  }
 }
 
 // ---------- skills (symlinked) ----------
 const srcSkills = path.join(SRC, 'skills')
+if (SKILLS_ONLY && !fs.statSync(srcSkills, { throwIfNoEntry: false })?.isDirectory()) {
+  console.error(`No skills directory in source: ${SRC}`)
+  process.exit(2)
+}
 const skillNames = fs.existsSync(srcSkills)
   ? fs.readdirSync(srcSkills, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
   : []
@@ -183,11 +195,13 @@ for (const name of skillNames) {
 }
 
 // ---------- orphans ----------
-const known = new Set(rulesRel.map(r => r.split(path.sep).join('/')))
-const destRules = path.join(HOME, '.claude', 'rules')
-for (const f of walk(destRules)) {
-  const rel = path.relative(destRules, f).split(path.sep).join('/')
-  if (!known.has(rel)) say('ORPHAN', 'rules/' + rel, 'loads but has no source here')
+if (!SKILLS_ONLY) {
+  const known = new Set(rulesRel.map(r => r.split(path.sep).join('/')))
+  const destRules = path.join(HOME, '.claude', 'rules')
+  for (const f of walk(destRules)) {
+    const rel = path.relative(destRules, f).split(path.sep).join('/')
+    if (!known.has(rel)) say('ORPHAN', 'rules/' + rel, 'loads but has no source here')
+  }
 }
 for (const root of SKILL_DESTS) {
   if (!fs.existsSync(root)) continue
@@ -258,4 +272,6 @@ if (CHECK) {
   process.exit(0)
 }
 if (failed > 0) { console.log(`${failed} item(s) could not be installed.`); process.exit(1) }
-console.log('Done. Run /context in Claude Code and check Memory files.')
+console.log(SKILLS_ONLY
+  ? 'Done. Start a fresh agent session to use the skills.'
+  : 'Done. Run /context in Claude Code and check Memory files.')

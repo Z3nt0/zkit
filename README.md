@@ -41,6 +41,20 @@ contents next to it as a `.zkit-backup` file and reports the path. Repeat
 updates keep earlier backups. To restore your instructions, copy the backup
 over the installed file. Start a fresh agent session after installing.
 
+### Install only the skills
+
+`--skills-only` installs zkit's skills for Codex and Claude Code while preserving
+your existing `AGENTS.md`, `CLAUDE.md`, and rules.
+
+```sh
+npm run install:local -- --skills-only
+```
+
+Run this from your zkit checkout. For the npm package, use
+`npx @z3nt0/zkit@latest --skills-only` once released. Add `--check` to either
+command to preview skill changes. The installer rejects `--repo` in this mode
+because that option writes project instructions.
+
 ### Using a harness
 
 The installer sets up Codex and Claude Code. Compatible harnesses can also
