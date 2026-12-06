@@ -19,8 +19,8 @@ can pick up that context.
 
 zkit is my personal engineering toolkit for that process. `AGENTS.md` sets my
 defaults, `rules/` holds guidance for specific kinds of code, and `skills/` gives
-the agent workflows for planning, understanding a codebase, resuming work, and
-reviewing changes. The installer makes that shared guidance available across
+the agent workflows for planning, understanding a codebase, resuming work,
+building and verifying UI, and reviewing changes. The installer makes that shared guidance available across
 projects. Each project's docs keep its own context.
 
 ## Set up your agent
@@ -87,6 +87,16 @@ action I can take. When I’m ready for Codex to build it, I say:
 That’s Tango. Codex builds it, Claude reviews the diff independently, and Codex
 checks the findings.
 
+When I need a new screen, I say:
+
+> Build a sales dashboard for store managers.
+
+Craft reads the stack and the neighboring screens first and follows the design
+system already there. When there is nothing to follow, it shows me two or three
+throwaway variants and waits for my pick. It builds the loading, empty, and error
+states too, and it looks at screenshots at phone and desktop widths before calling
+the work done. If a page already looks generated, I say “unslop it.”
+
 When I fix the UI on one page and want another page to match, I say:
 
 > Copy the orders page UI to the invoices page.
@@ -110,6 +120,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” or “mali, dapat due date.” | Repairs the work and verifies a safeguard against the original mistake. When something it built is wrong, reads back the intent first, then reworks it with a regression test. |
+| [`$craft`](skills/craft/SKILL.md) | “Build a sales dashboard” or “This page looks AI-generated, unslop it.” | Builds, prototypes, and audits web UI in any stack so it doesn’t look generated, and proves the result by looking at screenshots at mobile and desktop widths. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 | [`$proof`](skills/proof/SKILL.md) | “Verify this ticket on staging and capture screenshots.” | Confirms the deployed change, exercises user journeys, and captures evidence for QA, Jira handoffs, and releases. Also plans pilots and UAT. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
@@ -117,6 +128,10 @@ I usually describe what I want in plain English. To pick a skill directly, use
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.
+
+Craft needs a browser or screenshot tool in the harness to check how the UI
+renders. Without one, it still builds and audits, but reports the UI as
+unverified.
 
 Dig needs task delegation. Its research and fact-check agents use
 `gpt-6.2-sol` first, then `claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-terra`,

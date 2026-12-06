@@ -51,6 +51,7 @@ step, not scaffolding to delete.
   one component and a context.
 - When a page must match another page's look, or keep its current look through a
   refactor or styling migration, use the Mirror skill. A screenshot diff is the proof.
+- To build, prototype, or audit a screen's design, use the Craft skill.
 
 ## Server and Client Boundary
 
