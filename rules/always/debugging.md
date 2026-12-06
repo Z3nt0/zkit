@@ -17,6 +17,9 @@ it becomes the regression test the testing rules require.
   is not.
 - Search for the same pattern elsewhere. Fix every instance in scope and report the
   rest.
+- When two fixes rely on the same assumption and fail the same check, state that
+  assumption. Before trying another fix, run the smallest experiment that could
+  disprove it and use the result to decide what to change next.
 
 ## Suspect State
 
