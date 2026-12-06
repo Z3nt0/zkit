@@ -111,6 +111,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” | Repairs the work and verifies a safeguard against the original mistake. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
+| [`$proof`](skills/proof/SKILL.md) | “Verify this ticket on staging and capture screenshots.” | Confirms the deployed change, exercises user journeys, and captures evidence for QA, Jira handoffs, and releases. Also plans pilots and UAT. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
 | [`$skill-maker`](skills/skill-maker/SKILL.md) | “What tasks from my recent sessions should be skills?” | Finds repeat workflows in recent or selected history, then recommends an existing skill, a refinement, or a new skill with the context it would need. |
 
