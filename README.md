@@ -25,7 +25,7 @@ projects. Each project's docs keep its own context.
 
 ## Set up your agent
 
-You need Node.js 18 or later. Once the npm release is available, run:
+You need Node.js 18 or later. Run:
 
 ```sh
 npx @z3nt0/zkit@latest
@@ -48,7 +48,7 @@ npm run install:local -- --skills-only
 ```
 
 Run this from your zkit checkout. For the npm package, use
-`npx @z3nt0/zkit@latest --skills-only` once released. Add `--check` to either
+`npx @z3nt0/zkit@latest --skills-only`. Add `--check` to either
 command to preview skill changes. The installer rejects `--repo` in this mode
 because that option writes project instructions.
 
@@ -292,10 +292,15 @@ or the [Bash and Zsh profile snippet](scripts/unix/profile-snippet.sh), and
 set `ZKIT_HOME` to your checkout if it is not at `~/zkit`. In
 Claude Code, use `/context` to see which instruction files loaded.
 
-The package is configured as `@z3nt0/zkit` on npmjs.com. Publish from a clean
+The package is published as `@z3nt0/zkit` on npmjs.com. Publish from a clean
 checkout of the release commit. Check that the tarball contains the installer,
 catcher, instructions, rules, skills, and README. Bump the version for later
 releases. [npm publishing docs](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)
+
+The npm account requires two-factor approval to publish, so run `npm publish` in
+an interactive terminal and approve the link it prints. A version staged with
+`npm stage publish` blocks publishing that same version until it is approved or
+rejected. [Staged publishing](https://docs.npmjs.com/staged-publishing/)
 
 ```sh
 npm login --registry=https://registry.npmjs.org
