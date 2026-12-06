@@ -11,9 +11,36 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
-const argv = process.argv.slice(2)
-const flag = n => argv.includes(n)
-const val = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined }
+const BOOLEAN_FLAGS = ['--check', '--skills-only', '--link-skills', '--copy-skills']
+const VALUE_FLAGS = ['--repo', '--source']
+const ACCEPTED_FLAGS = [...BOOLEAN_FLAGS, ...VALUE_FLAGS.map(n => `${n} <path>`)].join(', ')
+
+function parseArgs(args) {
+  const flags = new Set()
+  const values = {}
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (BOOLEAN_FLAGS.includes(arg)) {
+      flags.add(arg)
+    } else if (VALUE_FLAGS.includes(arg)) {
+      const value = args[i + 1]
+      if (value === undefined || value.startsWith('--')) return { error: `${arg} needs a path` }
+      values[arg] ??= value
+      i++
+    } else {
+      return { error: `Unrecognized argument: ${arg}` }
+    }
+  }
+  return { flags, values }
+}
+
+const parsed = parseArgs(process.argv.slice(2))
+if (parsed.error) {
+  console.error(`${parsed.error}\nAccepted flags: ${ACCEPTED_FLAGS}`)
+  process.exit(2)
+}
+const flag = n => parsed.flags.has(n)
+const val = n => parsed.values[n]
 
 const CHECK = flag('--check')
 const SKILLS_ONLY = flag('--skills-only')
@@ -25,7 +52,7 @@ const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR
   : path.join(HOME, '.claude')
 const CLAUDE_LABEL = path.basename(CLAUDE_DIR)
 
-if (SKILLS_ONLY && flag('--repo')) {
+if (SKILLS_ONLY && REPO !== undefined) {
   console.error('--skills-only cannot be combined with --repo')
   process.exit(2)
 }

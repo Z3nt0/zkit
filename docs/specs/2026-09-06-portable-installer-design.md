@@ -212,6 +212,9 @@ Each is observable. A test names the criterion it covers.
     non-Markdown assets, so a copied skill works the same as a linked one. A symlink
     to a regular file is copied as that file's contents. Any other link is reported
     as skipped.
+27. An unrecognized argument, such as `--help` or a misspelled `--chek`, exits 2,
+    names the argument and the accepted flags, and makes no writes. So does
+    `--repo` or `--source` without a value.
 
 ## Open Decisions
 

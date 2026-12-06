@@ -323,6 +323,17 @@ test('AC22: --skills-only rejects repository wiring before writing any files', (
   assert.deepEqual(fs.readdirSync(repo), [])
 })
 
+for (const args of [['--help'], ['--chek'], ['--check', 'extra'], ['--repo'], ['--source']]) {
+  test(`AC27: ${args.join(' ')} is rejected before writing any files`, () => {
+    const home = freshHome()
+    const result = run(home, args, { allowFail: true })
+
+    assert.equal(result.code, 2)
+    assert.match(result.stdout, /--check/)
+    assert.deepEqual(fs.readdirSync(home), [])
+  })
+}
+
 test('AC23: --skills-only reports a source without a skills directory', () => {
   const home = freshHome()
   const source = freshHome()
