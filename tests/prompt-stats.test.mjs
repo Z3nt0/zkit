@@ -67,6 +67,47 @@ test('recognizes Mirror cues and explicit Mirror commands', t => {
   assert.equal(stats.unmatched, 1)
 })
 
+test('recognizes Craft cues and explicit Craft commands', t => {
+  const { capture, report } = setup(t)
+  assert.equal(capture('Unslop the pricing page', 'unslop').status, 0)
+  assert.equal(capture('This UI looks too AI generated, fix it', 'ai-look').status, 0)
+  assert.equal(capture('Make the dashboard look less like AI made it', 'less-ai').status, 0)
+  assert.equal(capture('Build a sales dashboard for store managers', 'dashboard').status, 0)
+  assert.equal(capture('Build sales dashboards for every region', 'dashboards').status, 0)
+  assert.equal(capture('$craft Add a notifications section', 'explicit').status, 0)
+  assert.equal(capture('Build the release pipeline', 'unrelated').status, 0)
+  const stats = report()
+  assert.equal(stats.cues['unslop the UI'], 1)
+  assert.equal(stats.cues['looks AI generated'], 2)
+  assert.equal(stats.cues['build a dashboard'], 2)
+  assert.equal(stats.candidateSkills.craft, 5)
+  assert.equal(stats.explicitMentions.craft, 1)
+  assert.equal(stats.unmatched, 1)
+})
+
+test('does not count non-UI dashboard, build, or writing prompts as Craft', t => {
+  const { capture, report } = setup(t)
+  const prompts = [
+    'Make sure the dashboard tests pass',
+    'The build fails in the dashboard package',
+    'npm run build in apps/dashboard is broken',
+    'Make the dashboard endpoint return 404 for other tenants',
+    'Design the dashboard API schema',
+    'Create a Grafana dashboard for the API latency',
+    'This commit message looks AI-generated, rewrite it',
+    'The PR description feels like AI wrote it',
+    'the README feels AI generated',
+    'This error message looks too generic',
+    'This helper looks generic enough to extract',
+    'Build a dashboard reporting API',
+    'The dashboard email looks AI-generated',
+  ]
+  prompts.forEach((prompt, index) => assert.equal(capture(prompt, `negative-${index}`).status, 0))
+  const stats = report()
+  assert.equal(stats.candidateSkills.craft, undefined)
+  assert.equal(stats.unmatched, prompts.length)
+})
+
 test('recognizes Challenge commands and independent-review cues without replacing ordinary PR review', t => {
   const { capture, report } = setup(t)
   assert.equal(capture('$challenge https://bitbucket.org/example/product/pull-requests/12', 'codex').status, 0)

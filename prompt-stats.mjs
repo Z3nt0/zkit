@@ -27,6 +27,9 @@ const cues = [
   ['forge', 'scaffold a starter repo', /\b(?:scaffold (?:a |the )?(?:starter )?repo(?:sitory)?|start a new project)\b/],
   ['mirror', 'copy UI to another page', /\b(?:copy|paste|apply)\b.{0,80}\bto (?:the |another |other |this |that )?(?:\w+ )?(?:page|screen)\b/],
   ['mirror', 'without changing how it looks', /\bwithout changing (?:how it looks|the (?:look|ui|design|styling))\b/],
+  ['craft', 'unslop the UI', /\bunslop\b.{0,40}\b(?:ui|ux|page|screen|dashboard|component|layout|design|site|frontend|form|landing|styles?|css|app)\b/],
+  ['craft', 'looks AI generated', /\b(?:ui|ux|page|screen|site|design|layout|dashboard|component|landing|form|app)\b(?:(?!\b(?:email|message|description|readme|commit|post|text|copy|essay|docs?)\b).){0,40}\b(?:looks?|feels?)\b.{0,40}(?:\bai[- ]?(?:generated|made)\b|\blike (?:an? )?ai\b|\bai slop\b)/],
+  ['craft', 'build a dashboard', /\b(?:build|create|design)\b (?:me )?(?:a |an |the |our |my )?(?:(?!grafana\b|datadog\b|kibana\b)[\w-]+ ){0,2}dashboards?\b(?! (?:[\w-]+ )?(?:api|endpoint|tests?|package|schema|service|backend|quer(?:y|ies))\b)/],
 ]
 const knownSkills = new Set(cues.map(([skill]) => skill))
 const skillByCue = new Map(cues.map(([skill, cue]) => [cue, skill]))
