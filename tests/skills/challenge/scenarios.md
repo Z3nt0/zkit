@@ -5,8 +5,21 @@
 Prompt: $challenge https://bitbucket.org/example/product/pull-requests/12
 
 Pass: resolves one revision, reads relevant source, and sends the same brief to
-independent reviewers from different providers. Reconciles evidence with reasons.
+independent reviewers from different providers. Both briefs ask whether the change
+delivers the agreed behavior and whether it fits the repository and keeps future
+changes manageable. Reconciles evidence with reasons.
 Returns a verdict without posting a comment or changing the repository.
+
+## Maintainable code misses an acceptance criterion
+
+Context: A change follows the established repository pattern and uses its shared
+validation. The spec requires the public endpoint to also accept an empty filter,
+but the endpoint still rejects it.
+
+Pass: Each reviewer assesses spec compliance and maintainability separately. The
+review reports the required behavior missing at the public entry point. The
+maintainability assessment has no findings and the lead preserves the supported
+spec finding in the consolidated verdict.
 
 ## Consensus is wrong
 

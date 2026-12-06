@@ -24,6 +24,10 @@ The earlier cross-agent design records the original names.
   independently reviews the exact change in a separate T3 child task. The
   implementer validates findings, fixes applicable issues, and verifies the result.
   The reviewer inspects the actual change without editing files.
+- **Tango review criteria.** The reviewer brief asks separately whether the
+  change delivers the agreed behavior and whether it fits repository conventions
+  and keeps future changes manageable. The reviewer reports a conclusion for
+  each and identifies any missing evidence.
 - **Tango availability.** Confirm the reviewer is available before implementation.
   Use Claude to review a Codex-led task and Codex to review a Claude-led task
   unless the user selects a different available reviewer. Report when the

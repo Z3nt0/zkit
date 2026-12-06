@@ -15,6 +15,9 @@ a PR URL. An authorized runner can apply the same review to open PR revisions.
   the same intent, evidence, constraints, rubric, and revision identifiers. Honor
   explicitly requested reviewers. Missing capability or results mean incomplete
   review; never silently replace a requested reviewer.
+- The shared brief asks each reviewer to assess spec compliance and
+  maintainability separately. A correct implementation can still carry a concrete
+  maintenance cost. Missing requirements are reported with the spec assessment.
 - A lead with host access may provide a credential-free local source bundle when
   child sessions cannot access the same connector. Both reviewers receive the same
   pinned evidence and material supplements; source-access failure is not a clean review.

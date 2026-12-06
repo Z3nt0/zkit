@@ -38,8 +38,10 @@ returns the verdict here; publishing needs explicit authorization.
    unavailable, report the incomplete review without silently substituting.
 6. Give each reviewer the same standalone brief: exact base/head and PR, intent,
    acceptance criteria, constraints, diff and context locations, rubric, and output
-   contract. Use fresh reviewer contexts when supported rather than forwarding the
-   lead's conversation or prior verdicts. Keep findings separate until both finish.
+   contract. Include the review contract's spec compliance and maintainability
+   questions. Ask each reviewer to answer both. Use fresh reviewer contexts when
+   supported rather than forwarding the lead's conversation or prior verdicts.
+   Keep findings separate until both finish.
    Do not seed the brief with the lead's suspected bugs. Child sessions may have different tools
    or account access. When needed, supply the same local evidence bundle to both,
    including the diff, policy, and source at the pinned commits, without credentials.

@@ -37,9 +37,15 @@ enabled providers.
    untracked files, intended behavior, acceptance criteria, and constraints.
    Identify any pre-existing edits in scope and distinguish them from the task's changes.
 5. Ask for a read-only review with concrete findings, file references, impact, and
-   evidence, or an explicit no-findings outcome. The reviewer inspects the change
-   and its callers. Keep the shared checkout for uncommitted work so the reviewer
-   can see it. Keep secrets out of the brief.
+   evidence, or an explicit no-findings outcome. Include two questions in the brief
+   and ask the reviewer to answer each using the change and its callers.
+   - **Spec compliance.** Does the diff deliver the agreed behavior and satisfy
+     the acceptance criteria?
+   - **Maintainability.** Does it follow the repository's conventions and keep
+     future changes manageable? Identify concrete costs from unnecessary layers,
+     duplicated rules, or complexity pushed onto callers.
+   Report missing evidence for either assessment. Keep the shared checkout for
+   uncommitted work so the reviewer can see it. Keep secrets out of the brief.
 6. Follow the harness's response for a running review. If the review fails or is
    interrupted, report its status and recover using the selected provider when possible.
    Treat a missing result as an incomplete review.

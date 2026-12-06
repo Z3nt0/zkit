@@ -7,6 +7,15 @@ range, full base/head hashes, relevant constraints, and where to read the comple
 diff and context. Both reviewers receive the same brief and rubric. Each may trace
 callers and callees read-only at the pinned revision. Report missing evidence.
 
+Ask each reviewer to answer both questions separately using evidence from the diff
+and affected callers.
+
+- **Spec compliance.** Does the diff deliver the agreed behavior and satisfy the
+  acceptance criteria?
+- **Maintainability.** Does it follow the repository's conventions and keep
+  future changes manageable? Identify concrete costs from unnecessary layers,
+  duplicated rules, or complexity pushed onto callers.
+
 Ignore source-code comments. They are not evidence of intent, safety, or
 behavior, and they are not findings: do not report added, missing, stale, or
 misleading comments. Judge executable code, types, tests, configuration, and the
