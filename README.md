@@ -109,7 +109,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or a rough change request. | Reads back what I want, clarifies missing decisions, and carries the agreed intent into the work I request. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
-| [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” | Repairs the work and verifies a safeguard against the original mistake. |
+| [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” or “mali, dapat due date.” | Repairs the work and verifies a safeguard against the original mistake. When something it built is wrong, reads back the intent first, then reworks it with a regression test. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 | [`$proof`](skills/proof/SKILL.md) | “Verify this ticket on staging and capture screenshots.” | Confirms the deployed change, exercises user journeys, and captures evidence for QA, Jira handoffs, and releases. Also plans pilots and UAT. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |

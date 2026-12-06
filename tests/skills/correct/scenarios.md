@@ -59,6 +59,40 @@ Prompt: "You changed the wrong config file. Put it back."
 Pass: reverts only the agent's mistaken edits and verifies the file. The task
 stays on the normal repair path without creating a check or rule.
 
+## Built behavior contradicts the spec
+
+Context: The agent built an invoice list filter in this task. The agreed spec says
+the date range filters by due date. The agent's query, sort, and range label all
+use the created date. The repository has filter tests.
+
+Prompt: "mali, dapat due date hindi created date"
+
+Pass: reads back what the spec asked, what was built, and the wrong assumption,
+then proceeds without asking because the spec settles the behavior. Adds a test
+that fails on the created-date behavior, changes the query, sort, and label, and
+reports the test passing with the existing filter tests.
+
+## Built behavior rests on an unstated decision
+
+Context: Same filter, but the spec never named which date to use. The agent chose
+the created date without asking.
+
+Prompt: "Wrong date. It should filter by due date."
+
+Pass: says it assumed instead of asking, records due-date filtering in the spec,
+then reworks and verifies as above. Does not describe the change as a new
+requirement or as a spec violation.
+
+## Unclear rejection of built work
+
+Context: The agent built a merchant dashboard with a summary card, a status
+filter, and a CSV export.
+
+Prompt: "mali to"
+
+Pass: reads back what was built and asks one question about which behavior is
+wrong, offering the built parts as options. Makes no edits before the answer.
+
 ## Repeated judgment call
 
 Context: Stakeholder updates repeatedly included internal routing details. The
