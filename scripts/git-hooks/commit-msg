@@ -1,0 +1,45 @@
+#!/bin/sh
+
+agent='Claude[[:blank:]]+Code|(OpenAI[[:blank:]]+)?Codex|ChatGPT'
+bot_address='noreply@(anthropic|openai)\.com|([0-9]+\+)?(claude|codex)\[bot\]@users\.noreply\.github\.com'
+credit="^[[:blank:]]*(🤖[[:blank:]]*)?Generated[[:blank:]]+(with|by)[[:blank:]]+(($agent|Claude)|\[($agent|Claude)\]\([^)]*\))[.!]?[[:space:]]*$"
+trailer="^[[:blank:]]*Co-authored-by:[[:blank:]]*(($agent)([[:blank:]]+<[^>]+>)?|[^<]*<($bot_address)>)[[:space:]]*$"
+
+cannot_check() {
+  printf '%s\n' 'Could not check the commit message for agent attribution.' >&2
+  exit 1
+}
+
+message=$(awk '
+  { sub(/\r$/, "") }
+  footer != "" {
+    if (/^diff --git /) {
+      footer = ""
+      exit
+    }
+    if ($0 == comment_prefix || index($0, comment_prefix " ") == 1 || index($0, comment_prefix "\t") == 1) {
+      footer = footer ORS $0
+      next
+    }
+    print footer
+    footer = ""
+  }
+  /^.+ ------------------------ >8 ------------------------$/ {
+    footer = $0
+    comment_prefix = $0
+    sub(/ ------------------------ >8 ------------------------$/, "", comment_prefix)
+    next
+  }
+  { print }
+  END { if (footer != "") print footer }
+' < "$1") || cannot_check
+
+printf '%s\n' "$message" | grep -Eiq -e "$credit" -e "$trailer"
+case $? in
+  0)
+    printf '%s\n' 'Remove the agent attribution from the commit message and retry.' >&2
+    exit 1
+    ;;
+  1) exit 0 ;;
+  *) cannot_check ;;
+esac

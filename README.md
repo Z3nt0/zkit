@@ -109,6 +109,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or a rough change request. | Reads back what I want, clarifies missing decisions, and carries the agreed intent into the work I request. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
+| [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” | Repairs the work and verifies a safeguard against the original mistake. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
 | [`$skill-maker`](skills/skill-maker/SKILL.md) | “What tasks from my recent sessions should be skills?” | Finds repeat workflows in recent or selected history, then recommends an existing skill, a refinement, or a new skill with the context it would need. |
@@ -238,6 +239,14 @@ you a total for unmatched prompts.
 Keep `AGENTS.md` under 200 lines and use `paths:` for scoped Claude rules.
 When editing a skill, update its scenarios in [`tests/skills/`](tests/skills/)
 and run its validator.
+
+For the Correct skill's commit-attribution example, the source checkout includes a
+[`commit-msg` hook](scripts/git-hooks/commit-msg). It rejects agent credits while
+allowing ordinary mentions of tools. To try it on a commit in this checkout, add
+`-c core.hooksPath=scripts/git-hooks` before `commit` in your `git` command. This
+selects zkit's hooks directory for that command. If the checkout already runs
+Git hooks, call the zkit check from the existing `commit-msg` hook or hook manager
+to preserve the full chain.
 
 The [Shape scenarios](tests/skills/shape/scenarios.md) include a preparation
 command for isolated workspaces and independent implementation checks. Run the
