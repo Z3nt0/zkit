@@ -177,7 +177,7 @@ a new architectural pattern, or modifying authentication or authorization logic.
 - Small, coherent commits. Never mix unrelated changes in one commit.
 - Commit messages describe intent, e.g. `feat(accounts): add cooperative-scoped account queries`.
 - Use only the configured Git user as the commit author. Never add a `Co-authored-by` trailer for an AI model, agent, or any other identity.
-- In Bitbucket-hosted repositories only, the Git user email must be `anthony@aotsoftware.com`.
+- In Bitbucket-hosted repositories, use the configured work identity.
 
 ## Detailed Rules
 
