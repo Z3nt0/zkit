@@ -1,6 +1,6 @@
 {
   "name": "@z3nt0/zkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Global engineering instruction set and installer for Claude Code and Codex",
   "license": "MIT",
   "type": "module",
