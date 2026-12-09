@@ -163,11 +163,71 @@ function placeFile(srcFile, destFile, label, { mustBeRegularFile = false } = {})
   }
 }
 
+function retireCqrsRule() {
+  const active = path.join(CLAUDE_DIR, 'rules', 'arch', 'clean-cqrs.md')
+  const label = 'rules/arch/clean-cqrs.md'
+  let entry
+  try {
+    entry = fs.lstatSync(active)
+  } catch (error) {
+    if (error.code === 'ENOENT') return
+    drift++
+    failed++
+    say('FAILED', label, `could not inspect retired rule (${error.code})`)
+    return
+  }
+  drift++
+  if (!entry.isFile()) {
+    failed++
+    say('CONFLICT', label, 'retired rule is not a regular file; left untouched')
+    return
+  }
+  try {
+    for (const rel of ['rules', 'rules/arch', 'retired-rules', 'retired-rules/arch']) {
+      try {
+        if (fs.lstatSync(path.join(CLAUDE_DIR, rel)).isSymbolicLink()) {
+          failed++
+          say('CONFLICT', label, `${rel} is a symlink; left untouched`)
+          return
+        }
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+      }
+    }
+    if (CHECK) {
+      say('STALE', label, 'retired; full installation archives it outside the active rules')
+      return
+    }
+    const base = path.join(CLAUDE_DIR, 'retired-rules', 'arch', 'clean-cqrs.md')
+    fs.mkdirSync(path.dirname(base), { recursive: true })
+    for (let suffix = 0; ; suffix++) {
+      const archived = suffix === 0 ? base : `${base}.${suffix}`
+      try {
+        fs.copyFileSync(active, archived, fs.constants.COPYFILE_EXCL)
+      } catch (error) {
+        if (error.code === 'EEXIST') continue
+        throw error
+      }
+      fs.unlinkSync(active)
+      say('retired', label, `contents saved to ${archived}`)
+      return
+    }
+  } catch (error) {
+    failed++
+    say('FAILED', label, `could not retire rule (${error.code}); active rule left in place`)
+  }
+}
+
 const srcRules = path.join(SRC, 'rules')
 const rulesRel = SKILLS_ONLY ? [] : walk(srcRules).map(f => path.relative(srcRules, f))
 if (!SKILLS_ONLY) {
   const core = path.join(SRC, 'AGENTS.md')
   if (!fs.existsSync(core)) { console.error(`No AGENTS.md in source: ${SRC}`); process.exit(2) }
+
+  if (!rulesRel.includes(path.join('arch', 'clean-cqrs.md')) &&
+      fs.existsSync(path.join(SRC, 'skills', 'forge', 'references', 'clean-cqrs.md'))) {
+    retireCqrsRule()
+  }
 
   placeFile(core, path.join(CLAUDE_DIR, 'CLAUDE.md'), `${CLAUDE_LABEL}/CLAUDE.md`, { mustBeRegularFile: true })
   placeFile(core, path.join(HOME, '.codex', 'AGENTS.md'), '.codex/AGENTS.md')
@@ -287,6 +347,10 @@ Project-specific only. Never restate the global zkit rules.
 ## Layout
 
 <projects or modules, and the dependency rule between them>
+
+## Architecture
+
+<chosen architecture and a link to this project's architecture guide; reuse its existing path>
 
 ## Conventions
 

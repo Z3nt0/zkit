@@ -22,6 +22,11 @@ docs/
 constraints, terminology, and domain rules. Link to project documents instead of
 copying them wholesale. Never duplicate global engineering instructions.
 
+Document the approved architecture, ownership and dependency boundaries, local
+conventions, and exceptions. Link that guide from the project's instruction file;
+reuse existing architecture document paths. Optional shared examples apply only
+when explicitly adopted and adapted to this project's choices.
+
 Create `docs/architecture/` when the system has meaningful modules, multiple
 deployable surfaces, persistence, authentication, tenancy, or integrations. Include
 only applicable documents: `system-context.md`, `module-boundaries.md`, `data-flow.md`,

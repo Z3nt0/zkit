@@ -84,26 +84,23 @@ hold even when only one language is in context.
 
 ## Choosing a Project Shape
 
-Architecture is chosen once and is expensive to reverse, so choose it deliberately
-rather than inheriting whatever the last project used. For a new project or a new
-service, pick the simplest shape that carries the requirements:
+Architecture belongs to each project. Read its instruction file and linked
+architecture documents, and verify relevant code before making changes. Preserve
+the chosen structure. Folder names, language, authentication, and tenancy do not
+select CQRS or any other pattern. Resolve missing or conflicting guidance from
+evidence; ask only when a material architecture decision remains unresolved.
 
-| Shape | Signal |
-| --- | --- |
-| Single project, minimal API | one bounded feature set, no domain invariants worth isolating |
-| Layered (API / Core / Data) | real domain logic, but no need for a handler per use case |
-| Clean + vertical CQRS | multi-tenant, audited, permissioned, many distinct use cases |
-| Modular monolith | several feature areas with genuinely separate ownership |
-
-Layer count is a cost, not a virtue. Do not adopt the largest shape because a
-previous project used it.
+For a new project or service, recommend the simplest shape that carries its
+requirements and explain the trade-offs. Layer count is a cost, not a virtue.
 
 State the recommended shape and the reasoning, then **wait for confirmation** when the
 project has domain invariants, multi-tenancy, authentication, or persistence. For
 scripts, tools, and prototypes, choose the simplest shape, say which one, and proceed.
 
-Path-scoped rules cannot help here: a project that does not exist yet has no files
-to match. This decision happens before any rule file loads.
+Record the project's chosen architecture, boundaries, conventions, and exceptions
+in its own documentation and link it from its instruction file. Reuse existing
+document paths. Shared architecture references are optional starting points and
+apply only when that project explicitly adopts them.
 
 ## Development Order
 
@@ -191,7 +188,6 @@ a new architectural pattern, or modifying authentication or authorization logic.
 | `rules/lang/csharp.md` | `**/*.cs` |
 | `rules/lang/typescript.md` | `**/*.{ts,tsx}` |
 | `rules/lang/rust.md` | `**/*.rs`, `Cargo.toml` |
-| `rules/arch/clean-cqrs.md` | repos with a Domain/Application/Infrastructure layout |
 | `rules/fw/react-next.md` | `.tsx`, `app/`, `pages/`, `components/`, `hooks/` |
 | `rules/concern/database.md` | migrations, persistence, `**/*.sql` |
 | `rules/concern/infra.md` | Dockerfiles, compose, Terraform, CI pipelines |

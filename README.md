@@ -190,6 +190,25 @@ an instruction you find yourself repeating.
 I keep project-specific guidance in the project that owns it. After changing
 shared instructions or rules, rerun the installer to refresh the copies.
 
+### Architecture belongs to the project
+
+Each project's instruction file points to its architecture guide: the chosen
+structure, ownership and dependency boundaries, conventions, and exceptions.
+Reuse the project's existing documentation paths and follow its decisions when
+making changes. Shared engineering and language rules do not select CQRS from
+folder names, language, authentication, or tenancy.
+
+The [CQRS guide](skills/forge/references/clean-cqrs.md) is an optional reference
+for projects explicitly adopting that .NET/EF Core/MediatR approach. Adapt useful
+parts into the project's own guide. Other projects do not load it automatically.
+
+A full install retires the old shared `rules/arch/clean-cqrs.md` by preserving
+its contents under `~/.claude/retired-rules/arch/clean-cqrs.md`, outside the active
+rule tree. Existing archives receive numbered siblings. `CLAUDE_CONFIG_DIR`
+relocates both paths. Check mode previews retirement; skills-only mode preserves
+rules. Symlinks or conflicting paths are reported for manual resolution, and
+unrelated orphan rules remain untouched.
+
 <details>
 <summary>Where the installer puts things</summary>
 

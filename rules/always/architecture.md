@@ -1,5 +1,19 @@
 # Architecture
 
+## Project Ownership
+
+Read the project's instruction file and linked architecture documents first.
+Verify relevant code and follow its chosen structure, dependency boundaries,
+and conventions. Reuse its existing document paths. If guidance is missing or
+conflicts with implementation, investigate and state the gap; ask when a material
+decision remains. Routine changes do not authorize an architecture migration.
+
+For a new project, choose the simplest shape that meets its requirements under
+the applicable approval rules. Record the decision in project documentation and
+link it from that project's instruction file. Shared examples are optional and
+apply only after explicit project adoption. Language, folder names, authentication,
+and tenancy do not select an architecture.
+
 ## Separation of Concerns
 
 Maintain clear separation between presentation/UI, application/use cases,
@@ -17,26 +31,11 @@ Do not put business rules in controllers, React components, route handlers, or
 embedded directly in ORM queries. Do not repeat the same validation across
 endpoints.
 
-## Module Structure
+## Structure
 
-Prefer feature-oriented modular architecture. A feature owns its related behavior
-rather than scattering it across global folders.
-
-```
-src/
-  modules/
-    users/
-      application/
-        commands/
-        queries/
-        dto/
-      domain/
-      infrastructure/
-      presentation/
-```
-
-For smaller applications, collapse layers that provide little value. Layer count is
-a cost, not a virtue.
+Use the project's chosen organization. Define ownership and dependency boundaries
+where the requirements need them, without prescribing a folder tree, layer count,
+mediator, or handler pattern globally. Keep small applications small.
 
 Avoid: god classes, god services, god components, direct database access from UI
 code, unnecessary cross-module dependencies, circular dependencies, hidden side

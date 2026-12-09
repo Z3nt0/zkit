@@ -135,6 +135,10 @@ a working copy is the dangerous outcome.
 6. Report destination rule files and skill links with no counterpart in the source,
    without deleting them.
 
+The targeted [CQRS retirement migration](2026-12-09-project-architecture.md)
+archives that known retired rule outside the active rules tree while preserving
+its bytes. Unrelated orphans still follow the report-only behavior above.
+
 ### `--check`
 
 All comparisons, no writes. Exit 0 when everything matches, 1 when anything differs.

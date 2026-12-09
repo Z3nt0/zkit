@@ -5,9 +5,9 @@ paths:
 
 # C#
 
-Language-level rules. They apply to every C# file regardless of the project's
-architecture. Architectural conventions live in `arch/clean-cqrs.md`, which loads
-only in repositories that have that shape.
+Language-level rules apply to every C# file regardless of architecture. Follow
+the project's instruction file and linked architecture documentation for its
+structure and conventions. C# and common folder names do not imply CQRS.
 
 ## Style
 

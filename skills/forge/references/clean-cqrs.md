@@ -1,25 +1,13 @@
----
-paths:
-  - "**/Application/**/*.cs"
-  - "**/Domain/**/*.cs"
-  - "**/Infrastructure/**/*.cs"
-  - "**/Features/**/*.cs"
-  - "**/Endpoints/**/*.cs"
-  - "**/*Handler.cs"
-  - "**/*Command.cs"
-  - "**/*Query.cs"
----
+# Optional Clean Architecture with Vertical CQRS
 
-# Clean Architecture with Vertical CQRS
+Read only after the project explicitly selects this approach. This reference
+describes one concrete .NET variant using EF Core and MediatR; those libraries
+and the conventions below are not requirements of CQRS itself.
 
-The decisions a project of this shape has to get right, stated once. A repository
-that already uses this shape has its own guide describing how *it* does these things
-— that guide wins, and this file should not be restating it. What follows is what a
-new project needs and what an existing one is easy to drift away from.
-
-If a repository is a single project, a layered API, or a script, this file should not
-be loading. Do not impose this structure on it. See "Choosing a Project Shape" in
-`AGENTS.md`.
+Adapt the relevant decisions into the project's own architecture documentation
+and link it from that project's instruction file. Its documented choices take
+precedence. Do not load this reference from shared language rules or infer that
+it applies from folder names, class suffixes, authentication, or tenancy.
 
 ## The Dependency Rule
 
