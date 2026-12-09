@@ -117,6 +117,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
 | [`$challenge`](skills/challenge/SKILL.md) | “Give this PR a multi-model review.” | Independent reviewers examine the same revision, then the lead validates and categorizes their findings. Accepts a PR URL. |
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or a rough change request. | Reads back what I want, clarifies missing decisions, and carries the agreed intent into the work I request. |
+| [`$overdrive`](skills/overdrive/SKILL.md) | “Push this much further.” | Plans a substantially more ambitious target within the agreed scope, with preserved constraints and measurable verification. Runs only when requested; a swarm requires its own explicit request. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” or “mali, dapat due date.” | Repairs the work and verifies a safeguard against the original mistake. When something it built is wrong, reads back the intent first, then reworks it with a regression test. |
@@ -128,6 +129,17 @@ I usually describe what I want in plain English. To pick a skill directly, use
 
 Tango needs a compatible harness with cross-provider task delegation and two
 enabled providers.
+
+Overdrive returns a plan in the conversation; implementation starts when I ask.
+Use `$overdrive make this faster` for solo planning, or
+`$overdrive swarm use Luna to investigate making this faster` for parallel
+investigation. A requested swarm defaults to at most three read-only scouts in
+one round, using available lighter models such as Luna or Haiku. The lead checks
+the findings and writes the plan. Requested models and delegation must be
+available; the skill reports a limitation instead of silently substituting.
+Codex's invocation policy disables implicit selection. Other harnesses follow
+the explicit-request boundary in the skill and the
+[requested ambition rule](rules/always/ambition.md).
 
 Craft needs a browser or screenshot tool in the harness to check how the UI
 renders. Without one, it still builds and audits, but reports the UI as
