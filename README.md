@@ -287,6 +287,16 @@ Keep `AGENTS.md` under 200 lines and use `paths:` for scoped Claude rules.
 When editing a skill, update its scenarios in [`tests/skills/`](tests/skills/)
 and run its validator.
 
+Keep shared instructions focused on outcomes, constraints, and observable checks.
+Remove duplicated guidance and generic thinking directives while preserving concrete
+safeguards. Skill Maker's [maintenance guide](skills/skill-maker/references/maintenance.md)
+applies this when creating or refining a skill. The
+[shared instruction scenarios](tests/instructions/scenarios.md) cover scope,
+approvals, verification, and prompt cleanup. Run baseline and candidate in fresh
+sessions with the same model and effort; keep final evaluation cases out of tuning.
+`npm test` checks rule routing and scopes, not model adherence. Shorter instructions
+alone do not demonstrate better quality or lower cost.
+
 For the Correct skill's commit-attribution example, the source checkout includes a
 [`commit-msg` hook](scripts/git-hooks/commit-msg). It rejects agent credits while
 allowing ordinary mentions of tools. To try it on a commit in this checkout, add

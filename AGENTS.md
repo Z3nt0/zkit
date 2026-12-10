@@ -3,26 +3,22 @@
 Applies to all software engineering work. Precedence: repository conventions > this
 file > general practice.
 
-Read every `rules/always/` file at session start, and each scoped rule before editing
-matching files. Paths resolve under `~/.claude/` once installed. In zkit, `README.md`
-covers the installer and `scripts/`. Keep this file under 200 lines.
+Read `rules/always/*.md` at session start. Read conditional rules from the index
+before editing matching files; use their `paths:` frontmatter for exact scope.
+In zkit, resolve rules from this checkout and read `README.md` for installer work.
+Once installed, rules live under `~/.claude/` or `CLAUDE_CONFIG_DIR` when set.
+Keep this file under 200 lines.
 
 ## Definition of Done
 
-Never report work as complete without building and testing it.
-
 1. Find the commands before guessing: `package.json` scripts, `*.csproj` / `*.sln`,
    `Makefile`, CI workflow files.
-2. Build, then test, then lint and typecheck if configured, then exercise the changed path.
-3. If a command does not exist, say so explicitly rather than silently skipping it.
-4. Report what you ran and what failed. Never describe unverified code as working.
-
-Defaults, to be replaced by the repository's actual commands:
-
-| Stack | Build | Test | Check |
-| --- | --- | --- | --- |
-| .NET | `dotnet build` | `dotnet test` | `dotnet format --verify-no-changes` |
-| Node | `<pm> run build` | `<pm> test` | `<pm> run lint`, `<pm> run typecheck` |
+2. Run the configured build, tests, lint, and typecheck in that order, then exercise
+   the changed path. For instruction changes, distinguish structural checks from
+   actual agent behavior evaluations.
+3. Report commands run, failures, missing commands, and unverified paths. Completion
+   claims require build and test evidence where those commands exist; never
+   describe unverified code as working.
 
 Detect the package manager from the lockfile (`pnpm-lock.yaml`, `package-lock.json`,
 `yarn.lock`). Never switch package managers.
@@ -68,81 +64,47 @@ disagreement.
 - Validate all external input at the boundary, then trust the parsed shape inward.
 - A domain invariant has one authoritative implementation, not one per endpoint.
 
-## Naming Conventions
+## Language Conventions
 
-Follow the target language's conventions first — C# and TypeScript disagree, and that
-disagreement is not a matter of project style. SQL stays snake_case, mapped at the
-persistence boundary. Per-language detail is in `rules/lang/`; consistency with
-surrounding code outranks both.
-
-## Language Rules
-
-Nullability, async and cancellation, error conventions, and style are per-language
-and live in `rules/lang/`. They load when a file of that language is opened. The
-invariants above are restated there in language-specific form, because each must
-hold even when only one language is in context.
+Follow surrounding code, then language conventions and the indexed language rules.
+SQL stays snake_case, mapped at the persistence boundary. Language rules cover
+nullability, async, cancellation, errors, and language-specific invariants.
 
 ## Choosing a Project Shape
 
-Architecture belongs to each project. Read its instruction file and linked
-architecture documents, and verify relevant code before making changes. Preserve
-the chosen structure. Folder names, language, authentication, and tenancy do not
-select CQRS or any other pattern. Resolve missing or conflicting guidance from
-evidence; ask only when a material architecture decision remains unresolved.
+Follow the target project's architecture documentation and verified code. The
+architecture rule covers boundaries and project ownership; shared examples apply
+only when the project explicitly adopts them.
 
-For a new project or service, recommend the simplest shape that carries its
-requirements and explain the trade-offs. Layer count is a cost, not a virtue.
+For a new project or service, recommend the simplest suitable shape and explain
+the trade-offs. Wait for confirmation when it has domain invariants, multi-tenancy,
+authentication, or persistence. For scripts, tools, and prototypes, state the shape
+and proceed. Reuse architecture decisions already approved in this task.
 
-State the recommended shape and the reasoning, then **wait for confirmation** when the
-project has domain invariants, multi-tenancy, authentication, or persistence. For
-scripts, tools, and prototypes, choose the simplest shape, say which one, and proceed.
-
-Record the project's chosen architecture, boundaries, conventions, and exceptions
-in its own documentation and link it from its instruction file. Reuse existing
-document paths. Shared architecture references are optional starting points and
-apply only when that project explicitly adopts them.
+Record architecture, boundaries, conventions, and exceptions in the project's own
+documentation and link it from its instruction file, reusing existing paths.
 
 ## Development Order
 
-Build order and schema ownership are separate decisions; neither implies the other.
+Build frontend screens and interaction states against typed mock data before
+wiring production sources. Backend models, persistence configuration, constraints,
+and relationships are code-first; evolve the schema through generated, versioned
+migrations. Never hand-author tables or scaffold entities from a database.
 
-**UI-first on the frontend.** Build against mock data first — the flow is discovered
-by walking it, not designed on paper. Settle screens, interaction states, and the
-data contract the UI needs, then wire production sources. This is component-driven
-development; the mock is the mechanism, not a placeholder to rush past.
-
-**Code-first on the backend, always.** Models, persistence configuration,
-constraints, and relationships are defined in code; the schema is evolved through
-versioned migrations generated from them.
-
-**Never database-first.** Tables are not hand-authored and entities are not
-scaffolded from a database. A database owned by another team is an external contract
-— read it, map it at the boundary, keep it out of this project's model. That is
-integration, not database-first development.
-
-Backend leads on *ordering* when a backend constraint determines what the UI can
-offer. That changes the order only, never the code-first rule.
-
-Either direction, settle the data contract before both sides build against assumptions.
+An externally owned database is an integration contract mapped at the boundary.
+Backend constraints may determine build order without changing schema ownership.
+Settle the data contract before both sides build against it.
 
 ## Spec-Driven, Test-Driven Development
 
-Work flows spec → tests → implementation. The spec states intent and is the durable
-artifact; the tests make that intent executable; the code is what satisfies them, and
-is the most replaceable of the three.
+For non-trivial work, specify behavior, constraints, acceptance criteria, and
+exclusions before implementation. Derive tests from those criteria, observe the
+intended failure, implement, then refactor while green. Exploratory spikes and UI
+layout may relax the order; tests still land before merge.
 
-Spec first for anything non-trivial — behavior, constraints, acceptance criteria, and
-what is explicitly out of scope, never the implementation. Tests come from those
-acceptance criteria and are watched failing before the code exists. Then the least
-code that passes, then refactor green.
-
-**Never weaken, skip, or delete a test to make a change pass.** Anything that can
-edit the test can make any test pass, which destroys the test as evidence. If a test
-is wrong, say so and change the spec and the test as a separate, reviewed step.
-
-Implement what the spec says. Where it is silent, ask or state the assumption rather
-than filling the gap. Relax the order while discovering shape — a spike, UI layout —
-but the tests land before the code merges.
+Never weaken, skip, or delete tests to make an implementation pass. If a test is
+wrong, explain why and change the spec and test as a separate, reviewed step.
+Resolve material gaps in the spec; label low-risk assumptions explicitly.
 
 ## Working Method
 
@@ -152,9 +114,14 @@ Resolve facts from available evidence; ask only about material uncertainty.
 Clear, simple requests proceed directly. Match skills by intent without requiring commands.
 Preserve the requested scope and existing approvals; carry agreed decisions into later work.
 
-Before non-trivial implementation, read relevant code; never infer architecture from filenames. Follow repository conventions.
-Identify affected modules, data flow, authorization, validation, and persistence impact. Implement the smallest scoped change.
-Avoid unrelated refactoring and unnecessary rewrites. Verify per Definition of Done.
+Before non-trivial implementation, trace relevant code, data flow, authorization,
+validation, and persistence. Implement the smallest scoped change without unrelated
+refactoring. Follow the Definition of Done.
+
+For prompts and skills, specify outcomes, constraints, and observable checks.
+Remove contradictory or redundant guidance; avoid generic thinking directives and
+repeated self-check rituals. Preserve task-specific safeguards and evaluate changes
+against representative requests before claiming better quality or lower cost.
 
 Never fabricate APIs, database columns, endpoints, environment variables, or library behavior. Read the code or state uncertainty.
 
@@ -180,6 +147,7 @@ a new architectural pattern, or modifying authentication or authorization logic.
 
 | File | Applies when |
 | --- | --- |
+| `rules/always/ambition.md` | every session; ambition applies only when requested |
 | `rules/always/architecture.md` | every session |
 | `rules/always/context7.md` | every session |
 | `rules/always/no-comments.md` | every session. Avoid code comments; keep only necessary exceptions. |
