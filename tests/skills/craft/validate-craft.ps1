@@ -13,7 +13,7 @@ if (-not $frontmatter.Success -or $skill -cnotmatch '\A---\r?\nname: craft\r?\n'
 $description = $frontmatter.Groups[1].Value
 if ($description.Length -gt 1024) { throw 'Craft description exceeds 1024 characters.' }
 if ($description -match ': |\s#') { throw 'Craft description needs quoting: it contains a YAML separator.' }
-foreach ($reference in @('slop.md', 'dashboards.md', 'audit.md', 'prototype.md')) {
+foreach ($reference in @('slop.md', 'dashboards.md', 'audit.md', 'prototype.md', 'platforms.md')) {
     $relative = "references/$reference"
     if (-not $skill.Contains("]($relative)") -or
         -not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) {

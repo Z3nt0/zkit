@@ -6,6 +6,10 @@ A visual, structural, or copy tell is acceptable when the project's design syste
 or the user asks for it. Accessibility rules (C3, C7, D6) and accurate data encoding
 (D1, D7) have no such exception.
 
+Map web-specific examples such as HTML, CSS, and hover to the target platform's
+semantic controls, theme resources, and input methods. Do not force web primitives
+or browser layouts into native mobile or desktop apps.
+
 ## Visual (V)
 
 - **V1.** Purple, indigo, or blue-to-pink gradients as the default brand. Instead:

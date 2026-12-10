@@ -6,10 +6,11 @@ before changing anything.
 ## Scope
 
 1. Agree on the pages or components in scope. Default to what the user named.
-2. Render each one in a real browser at a mobile and a desktop width, in light and
-   dark themes when supported, and in each reachable state. Keep the screenshots
+2. Render and exercise each one in the actual target runtime and relevant sizes,
+   following the [platform checks](platforms.md), in light and dark themes when
+   supported, and in each reachable state. Keep the screenshots
    outside the repository or in a git-ignored path; they are the evidence.
-3. Without a browser tool, audit from the code only. Mark every finding
+3. Without suitable target tooling, audit from the code only. Mark every finding
    unverified, omit screenshot paths, and do not describe how the page looks.
 
 ## Check
@@ -17,12 +18,16 @@ before changing anything.
 Walk each screen against these areas, and cite a slop rule ID from the
 [slop catalogue](slop.md) when one applies:
 
+- Task fit: use the brief and representative content to walk the primary job.
+  Check whether hierarchy and interactions help it; a polished screen can still
+  obstruct the task. Apply Craft's editorial review and state missing user evidence.
 - Accessibility: contrast, accessible names, focus order and visibility, keyboard
-  operation, semantic structure, and reduced motion.
+  operation where applicable, platform semantics, text scaling, and reduced motion.
 - Hierarchy: one focal point and one primary action per view.
 - Layout and spacing: grid alignment and a single spacing and type scale.
 - States: loading, empty, error, partial, and success all exist and read well.
-- Responsiveness: no overflow, clipped text, or unusable targets on mobile.
+- Adaptation: no overflow, clipped text, or unusable targets at supported viewport,
+  device, or window sizes; safe areas and keyboard behavior work where applicable.
 - Themes: both themes designed, not inverted.
 - Copy: plain, specific, consistent, and in sentence case.
 - Slop: every tell in the catalogue.

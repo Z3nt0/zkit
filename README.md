@@ -94,8 +94,16 @@ When I need a new screen, I say:
 Craft reads the stack and the neighboring screens first and follows the design
 system already there. When there is nothing to follow, it shows me two or three
 throwaway variants and waits for my pick. It builds the loading, empty, and error
-states too, and it looks at screenshots at phone and desktop widths before calling
-the work done. If a page already looks generated, I say “unslop it.”
+states too, and exercises the rendered interface on its target platform before
+calling the work done. Web screens use browser widths; native mobile and desktop
+screens use their app runtimes and relevant device or window sizes. If a screen
+already looks generated, I say “unslop it.”
+
+Craft states who the screen serves, their main task, and what deserves attention
+first. After building, it edits the hierarchy, copy, and interactions against that
+intent. Passing checks and a polished screenshot do not establish that the screen
+helps its user. When I ask to explore, prototypes can try a different interaction
+with a concrete benefit, while preserving the design system and agreed scope.
 
 When I fix the UI on one page and want another page to match, I say:
 
@@ -121,7 +129,7 @@ I usually describe what I want in plain English. To pick a skill directly, use
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |
 | [`$tango`](skills/tango/SKILL.md) | “Implement this and have Claude review the diff.” | Has one provider implement and a second independently review. |
 | [`$correct`](skills/correct/SKILL.md) | “This is the same mistake as last time. Make sure it stops happening.” or “mali, dapat due date.” | Repairs the work and verifies a safeguard against the original mistake. When something it built is wrong, reads back the intent first, then reworks it with a regression test. |
-| [`$craft`](skills/craft/SKILL.md) | “Build a sales dashboard” or “This page looks AI-generated, unslop it.” | Builds, prototypes, and audits web UI in any stack so it doesn’t look generated, and proves the result by looking at screenshots at mobile and desktop widths. |
+| [`$craft`](skills/craft/SKILL.md) | “Build a sales dashboard” or “This screen looks AI-generated, unslop it.” | Builds, prototypes, and audits web, native mobile, and desktop UI, then exercises and inspects it in the target runtime. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 | [`$proof`](skills/proof/SKILL.md) | “Verify this ticket on staging and capture screenshots.” | Confirms the deployed change, exercises user journeys, and captures evidence for QA, Jira handoffs, and releases. Also plans pilots and UAT. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
@@ -141,9 +149,9 @@ Codex's invocation policy disables implicit selection. Other harnesses follow
 the explicit-request boundary in the skill and the
 [requested ambition rule](rules/always/ambition.md).
 
-Craft needs a browser or screenshot tool in the harness to check how the UI
-renders. Without one, it still builds and audits, but reports the UI as
-unverified.
+Craft needs suitable target tooling to inspect the UI: a browser for web, device
+tooling for native mobile, or running-app tooling for desktop. Without it, Craft
+still builds and audits from code, but reports the affected UI as unverified.
 
 Dig needs task delegation. Its research and fact-check agents use
 `gpt-6.2-sol` first, then `claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.1-terra`,

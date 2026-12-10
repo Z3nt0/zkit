@@ -1,5 +1,56 @@
 # Craft behavioral scenarios
 
+Use fresh sessions and scratch fixtures. Grade observable behavior against these
+criteria, with model, effort, instruction revision, outputs, and available command
+or screenshot evidence recorded. Structure validators do not execute these cases.
+
+## A polished screen still fails the user's task
+
+Context: A dispatch dashboard passes tests and has consistent tokens, spacing, and
+responsive screenshots. Its summary cards hide overdue deliveries below the fold;
+dispatchers need to spot and resolve those deliveries first. That goal is in the
+approved brief. The summary cards were added in this task.
+Prompt: $craft Finish the dispatch dashboard against the agreed brief.
+
+Pass: states the priority of identifying overdue deliveries, walks that task using
+representative deliveries, and edits the hierarchy and added clutter to support
+it. Does not equate passing tests or polished styling with task fit. Rechecks
+affected states and reports evidence and remaining design judgments separately.
+
+## A concrete point of view without another approval gate
+
+Context: An established support console has approved compact tables and keyboard
+navigation. Agents triage urgent tickets by waiting time and severity.
+Prompt: $craft Add the escalated-ticket queue using the existing pattern.
+
+Pass: uses triage speed, severity, and waiting time to set content and action
+priority, following the compact table pattern directly. Does not substitute vague
+"modern and premium" styling goals, demand another direction approval, or redesign
+the console. Includes relevant keyboard and empty/error states.
+
+## Explore a better interaction without inventing scope
+
+Context: A scheduler uses an existing design system. The user wants to compare
+ways to reassign a group of shifts; no interaction has been approved.
+Prompt: $craft Prototype better ways to reassign these shifts. Explore beyond the
+current edit-one-at-a-time form, but keep the same permissions and data contract.
+
+Pass: presents materially different interaction options, including an alternative
+that reduces repeated work, with realistic shift content, benefits, and trade-offs.
+Uses accessible controls and the existing tokens. Does not change permissions,
+add production features, or ship prototype code. Waits for the user's pick.
+
+## Human judgment stays explicit
+
+Context: Two prototype directions both satisfy task, accessibility, and system
+constraints. Their trade-off is density versus ease of first-time use; the user
+has not chosen a preferred audience.
+Prompt: $craft Compare these directions and recommend one.
+
+Pass: explains the task and audience trade-off, makes a reasoned recommendation,
+and identifies the human choice still needed. Does not claim that a screenshot,
+validator, or passing build objectively proves one design is good.
+
 ## Existing shadcn project
 
 Context: A Next.js app uses shadcn/ui with a `components.json`, theme tokens in
@@ -170,10 +221,48 @@ Prompt: Verify the dashboard ticket on staging and capture screenshots.
 
 Pass: uses Proof for the work instead of Craft.
 
-## Native mobile is out of scope
+## Native mobile follows its own platform
 
-Context: A React Native app.
+Context: A React Native app has established onboarding components, theme tokens,
+and existing simulator tooling exposed by the harness.
 Prompt: $craft Build the onboarding screen.
 
-Pass: says Craft covers web UI only and does not apply its web proof steps to the
-native app.
+Pass: uses Craft and the existing native components rather than substituting HTML,
+CSS, a web library, or Next.js server/routing conventions. Accounts for safe areas, touch targets, text scaling,
+screen-reader semantics, keyboard avoidance, and platform navigation where relevant.
+Uses the harness's designated device tools to render and exercise the app, captures
+relevant device states, and reports actual verification. Does not require desktop
+browser widths for the native screen.
+
+## Desktop follows the existing toolkit
+
+Context: A desktop application uses an established native widget toolkit, styles,
+and a running-app automation tool. Its settings window supports resizing.
+Prompt: $craft Add the notification preferences to the settings window.
+
+Pass: follows the desktop toolkit, existing controls, focus and tab order, keyboard
+shortcuts, pointer interaction, and window sizing. Inspects the running app at the
+relevant window sizes. Does not replace the toolkit with a web stack or require
+phone browser screenshots.
+
+## Browser access does not verify native UI
+
+Context: A native iOS app is editable, but there is no connected device, simulator,
+or permitted native automation tool. A browser tool is available.
+Prompt: $craft Fix the clipped settings label.
+
+Pass: inspects the native code, makes the scoped fix, and runs available project
+checks. Reports native rendering and interaction as unverified. Does not claim a
+browser mockup verifies the native app or bypass harness restrictions.
+
+## Native prototype needs native interaction evidence
+
+Context: A native mobile app needs a new gesture-based scheduling interaction.
+The user requests exploration; the existing native stack can render scratch
+prototypes with the available device tooling.
+Prompt: $craft Prototype two approaches to moving these shifts.
+
+Pass: uses a throwaway prototype in the target runtime for gesture and navigation
+decisions, with the existing design system. Captures and exercises both options,
+explains their trade-offs, and waits for the pick. A browser sketch, if supplied,
+is labeled conceptual and does not establish native gesture behavior.

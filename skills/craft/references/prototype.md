@@ -14,14 +14,21 @@ not ask to prototype.
 3. Build two or three variants that differ in substance: layout, density, type,
    interaction, or palette. A color swap is one variant, not three. Check each
    against the [slop catalogue](slop.md).
+   When exploring a new interaction, consider an alternative to the existing
+   workflow if it can improve the user's task, such as manipulating a schedule
+   directly instead of repeating a form. Explain the benefit and trade-off; novelty
+   alone is not a benefit. Preserve accessibility, permissions, data contracts,
+   the existing design system, and the requested feature scope.
 4. Build in a scratch directory outside the repository, or in a git-ignored path,
-   with the lightest stack that renders the idea, such as plain HTML and CSS. Do not
-   change the project's dependencies, and never commit the prototype.
+   with the lightest existing stack that answers the design question. Follow the
+   [platform guidance](platforms.md): HTML/CSS may suit web or conceptual sketches,
+   but native interaction decisions need the target runtime. Do not change the
+   project's dependencies, and never commit the prototype.
 5. Put the variants behind one switcher, such as labeled buttons or a keypress, so
    they compare side by side.
-6. Capture and inspect each variant at a mobile and a desktop width, following the
-   capture checks in the skill. Without a browser tool, share the scratch path and
-   mark the variants visually unverified.
+6. Capture and inspect each variant in the relevant runtime and sizes, following
+   the skill's capture and platform checks. Without suitable target tooling,
+   share the scratch path and mark the affected visuals/interactions unverified.
 7. Present the variants with screenshots, the trade-offs, your recommendation, and
    the scratch path. Say plainly that the prototype is throwaway, then wait for the
    user's pick.

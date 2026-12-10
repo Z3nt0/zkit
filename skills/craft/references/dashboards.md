@@ -56,13 +56,14 @@ Support sorting, filtering, and pagination when the row count needs them.
 
 ## Filters and formatting
 
-- Keep shareable filters and the time range in the URL, and show the active range
-  and timezone. Keep sensitive values, such as an email, a name, or a free-text
-  search, out of the URL.
+- Keep shareable filters and the time range in the URL for web, or the native app's
+  existing navigation/state mechanism. Show the active range and timezone. Keep
+  sensitive values, such as an email, a name, or a free-text search, out of shareable
+  URLs and deep links. Do not introduce deep linking unless the project needs it.
 - Format money from integer minor units with its currency, once, at render.
 - Bucket days, weeks, and months on the server in the reporting timezone, usually
   the business's or the store's, return that timezone with the data, and show it.
 - Convert point-in-time UTC timestamps to the viewer's timezone at render.
 - Abbreviate large numbers consistently and show the exact value on hover and
-  focus, or in the table alternative.
+  focus, a touch-accessible detail view, or the table alternative.
 - Aggregate on the server. Do not send raw rows to draw a chart.

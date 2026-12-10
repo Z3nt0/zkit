@@ -24,6 +24,11 @@ paths:
 
 Framework conventions. Language rules are in `lang/typescript.md`.
 
+Apply each section only to the framework and runtime the project actually uses.
+Shared React component guidance can apply to native targets; HTML/CSS and browser
+guidance apply to web, while Next.js server components, actions, and routing apply
+only to Next.js. A `.tsx` file alone does not establish those capabilities.
+
 ## Development Order
 
 UI-first, and specifically component-driven development. Define reusable
