@@ -21,6 +21,10 @@ If running from the home directory, stop and request the specific saved project 
 2. Resolve and record the exact target and base before analysis.
 3. Read the relevant specification and acceptance criteria, ADRs, and surrounding implementation. Apply this precedence: specification → ADRs → scoped repository instructions → global instructions → demonstrated architecture.
 4. Inspect the complete diff and enough unchanged code to trace affected behavior. Use [references/review-method.md](references/review-method.md).
+   When safety depends on behavior outside the diff, use the
+   [change-impact method](../../sdlc/implementation/change-impact.md). Check the
+   critical assumption with existing permitted checks; keep new tracked tests
+   or fixes as proposals unless the user authorized them.
 5. Treat build, test, lint, and typecheck status as verified only when command evidence is available. Never convert “assume it passes” into verification.
 6. Report using [references/finding-contract.md](references/finding-contract.md). Do not modify files, commits, branches, or PRs during review.
 

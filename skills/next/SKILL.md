@@ -11,6 +11,9 @@ Find where the work stands and give the user one concrete next action.
    relevant workspace. Use the specified branch, fork, worktree, PR, or linked
    thread when given. Ask one focused question if the target stays ambiguous.
 2. Start with the latest agreed goal and plan, task list, or prior decisions.
+   For work spanning lifecycle phases, use the [SDLC index](../../sdlc/README.md)
+   to identify the relevant activity. Read a project-owned handoff record when
+   present; a status request does not create or update one.
    Verify the progress that matters. Check the current branch, working changes,
    and recent commits in a repository. Read the relevant issue, PR, check results,
    or thread when it is referenced and available. For a fork, verify the actual

@@ -3,6 +3,14 @@
 Create documentation that helps the next contributor make correct changes. Do not
 generate empty ceremonial documents.
 
+For an approved UI scaffold, create the applicable design specification using the
+[design-engineering workflow](../../../sdlc/architecture-and-design/design-engineering.md).
+Reuse the project's design-document location, defaulting to
+`docs/design/design-spec.md` only when no convention exists. Record agreed tasks
+and design sources, link it from the project instruction file, and mark future
+feature decisions and unexecuted checks explicitly. A backend-only scaffold does
+not need this artifact. Keep feature implementation within the approved scope.
+
 ## Baseline
 
 ```text

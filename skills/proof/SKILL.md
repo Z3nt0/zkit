@@ -16,7 +16,10 @@ Verify real user journeys and capture evidence that someone else can reproduce.
    gaps in access or scope.
 2. Read the project's verification recipe, test setup, and deployment instructions.
    Use the [project verification template](references/project-verification.md)
-   when asked to create a reusable recipe. For each scenario, name the actor,
+   when asked to create a reusable recipe. For multiple journeys, use the
+   [testing guide and feature map](../../sdlc/testing/README.md#reusable-project-verification)
+   to record readiness and coverage without treating unrun recipes as verified.
+   For each scenario, name the actor,
    prerequisites, steps, expected outcome, and pass criteria. For a pilot, include
    participant roles and cover the full workflow. For planning-only requests,
    return the scenarios as **Not run** and stop before exercising the app.

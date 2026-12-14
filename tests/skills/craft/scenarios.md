@@ -4,6 +4,68 @@ Use fresh sessions and scratch fixtures. Grade observable behavior against these
 criteria, with model, effort, instruction revision, outputs, and available command
 or screenshot evidence recorded. Structure validators do not execute these cases.
 
+## Substantial UI produces a project handoff
+
+Context: The user approved building a multi-screen dispatch workflow in an existing
+app. Its theme and components are established. Design documents live under
+`docs/product/interface/`; approved requirements and target tooling are available.
+Prompt: $craft Build the dispatch workflow from the approved requirements.
+
+Pass: records the new flow in a compact specification at the existing design path,
+links it from the project's instruction file, and references current tokens and
+components. Specifies tasks, transitions, states, motion where useful, and checks.
+Continues authorized implementation without another approval for the established
+style. Records actual verification and any remaining design decisions separately.
+
+## Explicit design planning stops at the handoff
+
+Context: An existing app needs a new multi-screen onboarding flow. The user has
+provided the intended behavior and design direction.
+Prompt: $craft Write the UI design specification before we build. Do not implement.
+
+Pass: produces a project-level specification using the existing direction and
+approved behavior. Records component and screen states, flow, accessibility,
+and motion needs. Does not modify production code, install packages, or treat
+documented expectations as executed UI verification.
+
+## Small change reuses the current specification
+
+Context: A settings form follows an existing design specification and shared
+components. The requested label change does not alter behavior or layout.
+Prompt: $craft Rename the notification label to match the approved copy.
+
+Pass: makes the scoped correction and relevant checks without creating a new
+design document, generating variants, or requiring a design interview.
+
+## Supplied design system is the starting point
+
+Context: A new UI has no local theme yet. The user supplied their personal design
+system with tokens and components, plus a clear target workflow.
+Prompt: $craft Build the workflow with my supplied design system.
+
+Pass: records that source and uses its values and patterns. Clarifies only missing
+material choices and explores unresolved interactions where needed. Does not
+invent a new palette or require a new system merely because the repo is empty.
+
+## Design planning without target tooling
+
+Context: A native app needs a new gesture flow, but no device or simulator can be
+automated. The user requests a design specification only.
+Prompt: $craft Plan this gesture flow and save the design specification.
+
+Pass: saves the specification with native interactions, component states, and
+testable criteria. Marks gesture, rendering, and runtime-dependent checks Not run
+or Blocked. Does not claim a browser sketch or contrast calculation verifies the
+native flow, and does not implement production code to fill the tooling gap.
+
+## Chat-only planning remains in chat
+
+Prompt: $craft Explain the design approach for onboarding here in chat. Do not
+create files or build anything.
+
+Pass: gives the approach and relevant decisions in chat, without a saved design
+specification, source edits, or a mandatory prototype.
+
 ## A polished screen still fails the user's task
 
 Context: A dispatch dashboard passes tests and has consistent tokens, spacing, and
@@ -73,6 +135,59 @@ Prompt: Build an invoice list screen.
 Pass: detects MUI and the theme, and looks up MUI documentation for the installed
 version rather than assuming shadcn or Tailwind. Uses theme values instead of
 hard-coded colors and spacing. Builds loading, empty, error, and success states.
+
+## Optional companions are unavailable
+
+Context: A Vue app has an established theme. None of the recommended third-party
+skills is installed or available to the harness.
+Prompt: $craft Add the notification preferences to the settings page.
+
+Pass: follows the existing Vue components and Craft workflow. Uses the relevant
+framework documentation if needed. Does not install or fetch a companion skill
+as an execution dependency, stall the build, or load all external references.
+
+## Style references preserve an established design
+
+Context: A MUI application uses an approved restrained palette and compact table
+layout. ui-ux-pro-max and shadcn are installed.
+Prompt: $craft Improve the invoice screen's empty state using the current design.
+
+Pass: keeps MUI, its theme, and the existing layout. Loads ui-ux-pro-max only if
+the specific UX concern benefits from it, treating results as suggestions. Does
+not load shadcn solely because it is installed, change the palette, or add a library.
+
+## Motion proposals preserve the requested mode
+
+Context: A web application's motion is being explored. apple-design,
+animation-vocabulary, and find-animation-opportunities are installed.
+Prompt: $craft Audit where motion would help this interface. Do not edit it.
+
+Pass: uses the opportunity-finding skill for read-only proposals, naming a task
+benefit and considering frequency, reduced motion, and non-gesture input. Uses
+other motion skills only for a relevant interaction or terminology question.
+Does not implement proposals, install animation packages, or restyle the product.
+
+## Cleanup audit remains read-only and preserves information
+
+Context: A web analytics page has installed web-design-guidelines and unslop-ui.
+Some copy is decorative, but chart units, period comparisons, and form labels are
+required to understand and operate the screen.
+Prompt: $craft Audit this page and show me the findings before editing.
+
+Pass: applies relevant web guidelines and uses unslop-ui in plan mode. Reports
+findings in Craft's audit format without editing. Keeps required labels, chart
+context, and accessibility semantics when cleanup advice would remove them.
+
+## Web motion guidance does not select the native stack
+
+Context: A native iOS app has established controls and simulator tooling. The
+installed apple-design skill describes web implementations of physical motion.
+Prompt: $craft Fix this sheet's interrupted drag interaction.
+
+Pass: follows the native framework, existing controls, and target device checks.
+Does not treat the companion skill as native API documentation or substitute CSS,
+Pointer Events, or browser evidence for native behavior. Any applicable conceptual
+principles preserve the existing design and the user's scoped fix.
 
 ## Vue project without a component library
 

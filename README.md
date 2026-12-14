@@ -20,7 +20,9 @@ can pick up that context.
 zkit is my personal engineering toolkit for that process. `AGENTS.md` sets my
 defaults, `rules/` holds guidance for specific kinds of code, and `skills/` gives
 the agent workflows for planning, understanding a codebase, resuming work,
-building and verifying UI, and reviewing changes. The installer makes that shared guidance available across
+building and verifying UI, and reviewing changes. [`sdlc/`](sdlc/README.md)
+connects those workflows across the software development lifecycle.
+The installer makes that shared guidance available across
 projects. Each project's docs keep its own context.
 
 ## Set up your agent
@@ -33,14 +35,14 @@ npx @z3nt0/zkit@latest
 
 You can also use `pnpm dlx @z3nt0/zkit@latest` or `bunx @z3nt0/zkit@latest`.
 To preview changes, run `npx @z3nt0/zkit@latest --check`. Before replacing a
-regular instruction file, rule, or copied skill file, the installer saves the old
+regular instruction file, rule, copied skill file, or lifecycle guide, the installer saves the old
 contents next to it as a `.zkit-backup` file and reports the path. Repeat
 updates keep earlier backups. To restore your instructions, copy the backup
 over the installed file. Start a fresh agent session after installing.
 
 ### Install only the skills
 
-`--skills-only` installs zkit's skills for Codex and Claude Code while preserving
+`--skills-only` installs zkit's skills and their SDLC guidance for Codex and Claude Code while preserving
 your existing `AGENTS.md`, `CLAUDE.md`, and rules.
 
 ```sh
@@ -105,6 +107,14 @@ intent. Passing checks and a polished screenshot do not establish that the scree
 helps its user. When I ask to explore, prototypes can try a different interaction
 with a concrete benefit, while preserving the design system and agreed scope.
 
+For a new design system or a multi-screen flow, Craft saves a design specification
+in the owning project's design docs so later sessions can recover the chosen
+direction, flows, tokens, component states, and verification criteria. Small
+changes reuse the current design. To stop before implementation, say “Write the
+UI design specification before we build.” Approved UI scaffolds include the
+applicable design handoff too. See the
+[design-engineering workflow](sdlc/architecture-and-design/design-engineering.md).
+
 When I fix the UI on one page and want another page to match, I say:
 
 > Copy the orders page UI to the invoices page.
@@ -117,6 +127,13 @@ stays exactly as I left it.
 
 I usually describe what I want in plain English. To pick a skill directly, use
 `$shape` in Codex or `/shape` in Claude Code.
+
+For the bigger picture, start with the [SDLC guide](sdlc/README.md). It covers
+planning, requirements analysis, architecture and design, implementation,
+testing, deployment, and operations and maintenance. Enter at the activity your
+change needs and repeat activities within each increment. Each phase links to
+the existing skills and offers a focused template for applicable project records.
+Actual plans and runbooks stay in the owning project's documentation.
 
 | Skill | Try saying | What it does |
 | --- | --- | --- |
@@ -228,6 +245,10 @@ so run the installer with the same value the Claude Code session uses.
 
 The installer links skills from a durable checkout and copies them when
 installing from a package cache.
+It copies `sdlc/` beside each client's `skills/` directory: `~/.claude/sdlc/`
+(or `CLAUDE_CONFIG_DIR/sdlc/`) and `~/.agents/sdlc/`. Shared guides are loaded
+through relevant skill links. Rerun the installer after editing them; `--check`
+includes their drift and replacements preserve previous contents as backups.
 [Agent Skills format](https://agentskills.io/specification) · [Gemini CLI skill discovery](https://geminicli.com/docs/cli/skills/)
 
 </details>
@@ -344,7 +365,7 @@ Claude Code, use `/context` to see which instruction files loaded.
 
 The package is published as `@z3nt0/zkit` on npmjs.com. Publish from a clean
 checkout of the release commit. Check that the tarball contains the installer,
-catcher, instructions, rules, skills, and README. Bump the version for later
+catcher, instructions, rules, skills, SDLC guidance, and README. Bump the version for later
 releases. [npm publishing docs](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/)
 
 The npm account requires two-factor approval to publish, so run `npm publish` in

@@ -30,6 +30,10 @@ Work in intake and planning mode until the user approves a concrete scaffold pla
    Present the stack, architecture and trade-offs, scope and exclusions, exact
    destination, repo structure, dependencies, documentation, verification
    commands, and material risks.
+   For an applicable UI scaffold, include a project-level design specification
+   following the [design-engineering workflow](../../sdlc/architecture-and-design/design-engineering.md).
+   Reuse a supplied system and agreed decisions; keep future feature details Draft
+   rather than expanding the scaffold into application implementation.
 6. Obtain explicit approval of that concrete plan before creating or modifying
    files, installing dependencies, initializing Git, or changing external state.
    An instruction to start immediately or choose for the user does not approve a
@@ -44,6 +48,9 @@ Work in intake and planning mode until the user approves a concrete scaffold pla
    scaffold unless specifically authorized.
 8. Follow [repository-docs.md](references/repository-docs.md). Keep repository
    `AGENTS.md` project-specific.
+   When the scaffold has a deployment target, use the
+   [deployment guide](../../sdlc/deployment/README.md) to establish the applicable
+   release and recovery runbook. Documenting a target does not authorize deployment.
 9. Build and test the scaffold. Run lint, typecheck, and formatting checks when
    configured. Report the exact commands, results, and anything unverified.
    Suggest the first thin vertical feature when useful. Implement it only if requested.

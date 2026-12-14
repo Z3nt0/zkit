@@ -249,6 +249,38 @@ const skillNames = fs.existsSync(srcSkills)
   : []
 const SKILL_DESTS = [path.join(CLAUDE_DIR, 'skills'), path.join(HOME, '.agents', 'skills')]
 
+const srcSdlc = path.join(SRC, 'sdlc')
+for (const root of SKILL_DESTS) {
+  const clientRoot = path.dirname(root)
+  for (const file of walk(srcSdlc)) {
+    const rel = path.relative(srcSdlc, file)
+    const label = `${path.basename(clientRoot)}/sdlc/${rel.split(path.sep).join('/')}`
+    try {
+      let directory = path.join(clientRoot, 'sdlc')
+      const parents = [directory]
+      for (const segment of path.dirname(rel).split(path.sep).filter(part => part !== '.')) {
+        directory = path.join(directory, segment)
+        parents.push(directory)
+      }
+      const conflict = parents.find(parent => {
+        const entry = fs.lstatSync(parent, { throwIfNoEntry: false })
+        return entry && (!entry.isDirectory() || entry.isSymbolicLink())
+      })
+      if (conflict) {
+        drift++
+        failed++
+        say(CHECK ? 'STALE' : 'CONFLICT', label, `directory is linked or not a directory: ${conflict}; left untouched`)
+        continue
+      }
+      placeFile(file, path.join(clientRoot, 'sdlc', rel), label, { mustBeRegularFile: true })
+    } catch (error) {
+      drift++
+      failed++
+      say('FAILED', label, `could not inspect guidance destination (${error.code})`)
+    }
+  }
+}
+
 for (const name of skillNames) {
   const target = path.join(srcSkills, name)
 

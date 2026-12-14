@@ -49,6 +49,12 @@ at the product level and identify the code evidence still needed.
 
 ## Plan
 
+For a saved implementation plan, use the relevant
+[planning](../../sdlc/planning/README.md),
+[requirements analysis](../../sdlc/requirements-analysis/README.md), or
+[architecture and design](../../sdlc/architecture-and-design/README.md) guidance
+when the brief needs it. Reuse project document paths and prior decisions.
+
 4. Once decisions that affect behavior, security, public contracts, or rollout
    are resolved, present the agreed behavior and scope, acceptance criteria,
    proposed approach, ordered implementation steps, and verification. Include

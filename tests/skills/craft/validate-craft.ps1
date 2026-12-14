@@ -13,12 +13,22 @@ if (-not $frontmatter.Success -or $skill -cnotmatch '\A---\r?\nname: craft\r?\n'
 $description = $frontmatter.Groups[1].Value
 if ($description.Length -gt 1024) { throw 'Craft description exceeds 1024 characters.' }
 if ($description -match ': |\s#') { throw 'Craft description needs quoting: it contains a YAML separator.' }
-foreach ($reference in @('slop.md', 'dashboards.md', 'audit.md', 'prototype.md', 'platforms.md')) {
+foreach ($reference in @('slop.md', 'dashboards.md', 'audit.md', 'prototype.md', 'platforms.md', 'recommended-skills.md')) {
     $relative = "references/$reference"
     if (-not $skill.Contains("]($relative)") -or
         -not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) {
         throw "Craft must include and link $relative."
     }
+}
+$designGuide = '../../sdlc/architecture-and-design/design-engineering.md'
+if (-not $skill.Contains("]($designGuide)") -or
+    -not (Test-Path -LiteralPath (Join-Path $root $designGuide) -PathType Leaf)) {
+    throw 'Craft must link the shared design-engineering guide.'
+}
+$designContent = Get-Content -LiteralPath (Join-Path $root $designGuide) -Raw
+if (-not $designContent.Contains('](ui-design-spec.md)') -or
+    -not (Test-Path -LiteralPath (Join-Path $root '../../sdlc/architecture-and-design/ui-design-spec.md') -PathType Leaf)) {
+    throw 'Design engineering must link its project specification template.'
 }
 $files = @($skillPath) + @(Get-ChildItem -LiteralPath (Join-Path $root 'references') -File | ForEach-Object FullName)
 foreach ($file in $files) {

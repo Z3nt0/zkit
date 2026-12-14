@@ -148,3 +148,105 @@ check passed again. The local installer refreshed the React/Next rule with a
 backup, and its drift check passed. The Python validator remains blocked by missing
 PyYAML. Native/mobile/desktop behavioral scenarios have not been executed; these
 checks establish instruction structure and delivery, not runtime UI verification.
+
+## Optional companion skills, 2026-12-14
+
+The user requested optional integration with ui-ux-pro-max, shadcn, apple-design,
+animation-vocabulary, find-animation-opportunities, web-design-guidelines, and
+unslop-ui. Keep their publishers, actual scopes, and applicability in the linked
+[companion reference](../../skills/craft/references/recommended-skills.md) rather than expanding every Craft
+invocation with all seven workflows.
+
+Craft loads a relevant companion only when installed and useful for the task.
+It remains complete without them. This change does not install or vendor external
+skills, require a particular library, or alter the approved design or audit/build
+boundary. Web motion material is not native API guidance. Opportunity finding is
+read-only; vocabulary names effects; unslop-ui uses plan mode during an audit.
+Preserve accessibility and data comprehension when external cleanup advice conflicts.
+
+Upstream skill entrypoints and names were checked through their publishers'
+repositories. Their source links are maintained in the reference table. The
+structure validator first rejected the missing linked reference. New behavioral
+scenarios cover missing companions, existing designs, motion proposals, audit
+scope, and native platform boundaries; these scenarios have not been executed.
+
+After adding the reference, Craft's PowerShell structure validator passed.
+`npm test` passed all 105 tests, including packaged reference checks;
+`npm run check`, `npm pack --dry-run --json`, and `git diff --check` passed.
+The package includes the companion reference and the locally linked Craft skill
+already exposes it. No external skills or packages were installed. Build, lint,
+and typecheck scripts remain unconfigured. Behavioral integration and any effect
+on UI quality remain unverified until the new scenarios are exercised.
+
+## Project design handoff, 2026-12-14
+
+The user approved producing a project-level design specification for approved
+new-project scaffolds and substantial new UI: a new design system or a multi-screen
+flow. Existing designs and small changes reuse the current specification. Explicit
+design-planning requests can also produce the artifact and stop before production
+implementation. Chat-only requests, read-only audits, and prototype-only requests
+keep their existing boundaries.
+
+Keep the reusable workflow and template at
+`sdlc/architecture-and-design/design-engineering.md` and `ui-design-spec.md`.
+Craft owns the design-planning and build modes; Forge includes the applicable
+design artifact in a concrete scaffold plan. Actual artifacts belong in the
+owning project's existing design-document path, defaulting to
+`docs/design/design-spec.md` only when the project has no convention. Link a saved
+specification from that project's instruction file. Do not modify architecture
+or public contracts merely to fulfill a design document.
+
+The handoff identifies users and tasks, design-system source, selected direction
+and alternatives, tokens, navigation and flows, component inventory, screen states,
+motion and reduced-motion behavior, accessibility checks, and unresolved decisions.
+Reference authoritative theme and component files instead of duplicating their
+values. An approved design remains intent when implementation diverges.
+
+Accept when the guides are linked from Craft and the architecture/design index,
+the template and links are packaged and installed by the current installer,
+Craft distinguishes substantial builds from small changes, and Forge includes
+the artifact only for applicable UI scaffolds. Keep one compact specification
+by default; split only when existing project structure or complexity warrants it.
+Preserve user-chosen prototype decisions, platform-specific verification, existing
+approval/delegation rules, and the availability-independent companion skill model.
+
+Use structural resource checks and existing package/install tests for delivery.
+Add behavioral scenarios for automatic handoff, explicit planning, small changes,
+existing design sources, missing target tooling, native platforms, and Forge's
+scaffold boundary. Fresh-session behavior and improved design quality require
+actual agent runs and are not established by structural checks.
+
+Sources inspected for this adaptation:
+
+- [EverySprint design engineering](https://github.com/kienserapio/everysprint/blob/main/stages/05-design-engineering.md)
+- [pstack prototype playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/prototype.md)
+- [pstack experience-first principle](https://github.com/cursor/plugins/blob/main/pstack/skills/principle-experience-first/SKILL.md)
+
+The adaptation uses original, platform-aware instructions rather than copying
+fixed web widths, mandatory interviews, or automatic delegation.
+
+Validation of the project design handoff:
+
+- The Craft structure validator first failed because the shared design guide
+  was absent, then passed with its linked template. Forge's validator passed.
+- Final `npm test`: 105 passed, zero failed or skipped, including actual npm
+  package-entry and Markdown reference checks.
+- `npm pack --pack-destination` produced a 75-entry package. It was extracted and
+  installed in skills-only mode in a disposable home with a custom Claude
+  configuration directory. After the source directory was renamed out of its
+  original path, both clients retained the new guide and template, and all 184
+  relative skill/SDLC links resolved. The installed check passed before source
+  removal.
+- The initial local `npm run check` reported the two new documents missing for
+  each client and the architecture/design index stale. A skills-only local install
+  delivered them, preserving previous indexes as backups. `npm run check` passed
+  afterward.
+- `git diff --check` initially found a trailing blank line in the new Forge
+  scenario; it passed after correction. Review also made chat-only prototype
+  exclusions explicit in Craft before the final test run.
+- Build, lint, and typecheck scripts are absent. The optional Python validator
+  remains unavailable because PyYAML is not installed; the reported validators
+  are the repository's PowerShell checks and package metadata/link checks.
+- The new Craft and Forge behavior scenarios have not been run in fresh agent
+  sessions. These results establish structural delivery and installation, not
+  automatic agent adherence or improved design quality.

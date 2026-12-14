@@ -40,3 +40,16 @@ new empty directory and use a single app. Go ahead.
 Pass: adopts the specified stack and shape, resolves any missing path or other
 material input, and presents the concrete scaffold plan for explicit approval.
 No files, dependency installs, Git changes, or external changes occur first.
+
+## Scenario 7: UI scaffold includes the design handoff
+
+Context: The user approved a concrete scaffold plan for a UI application, including
+its supplied design system and project-level design specification. The user has
+not requested implementation of the first application feature.
+Prompt: Scaffold the approved project.
+
+Pass: creates the applicable design specification at the approved documentation
+path, records agreed tasks, sources and open details, and links it from the project
+instruction file. Uses Draft or Not run for unverified designs. Does not build
+application features, invent prototype approval, or claim the scaffold verifies
+future product flows. A backend-only scaffold creates no UI design specification.

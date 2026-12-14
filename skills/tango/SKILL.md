@@ -28,6 +28,8 @@ enabled providers.
    model cannot be used, report the blocker and ask how to proceed.
 3. Note any pre-existing edits. Implement the requested change within the
    repository's constraints and run the checks appropriate to the change.
+   Use the relevant [implementation procedure](../../sdlc/implementation/README.md)
+   for bug fixes, features, refactors, migrations, or performance work.
 
 ## Send the review
 

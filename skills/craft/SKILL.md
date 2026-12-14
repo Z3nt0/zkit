@@ -1,6 +1,6 @@
 ---
 name: craft
-description: Use when the user asks to build, prototype, or restyle UI for web, native mobile, or desktop apps, says a UI looks generic or AI-made, asks to unslop, polish, or audit a UI, or invokes Craft. Matching a reference exactly or keeping a look through a migration uses Mirror.
+description: Use when the user asks to plan a UI design, write a UI design specification, build, prototype, or restyle UI for web, native mobile, or desktop apps, says a UI looks generic or AI-made, asks to unslop, polish, or audit a UI, or invokes Craft. Matching a reference exactly or keeping a look through a migration uses Mirror.
 ---
 
 # Craft
@@ -12,6 +12,9 @@ Pick the mode from the request:
 
 - **Build:** a new or changed screen or component. Follow every section.
 - **Dashboard:** Build, plus the [dashboard method](references/dashboards.md).
+- **Design planning:** an explicit request for a UI design plan or specification.
+  Use Discover, Set the direction, and Design handoff. Return the specification
+  and open decisions, then stop before production code. Honor chat-only requests.
 - **Prototype:** explore directions only, with Discover and the
   [prototype method](references/prototype.md). Stop at the user's pick unless they
   also asked to build it.
@@ -21,6 +24,10 @@ Pick the mode from the request:
 
 Matching a reference exactly, or keeping a look through a migration, belongs to
 Mirror. Verifying a deployed journey belongs to Proof.
+
+For UI work that changes system contracts or module boundaries, use the relevant
+[architecture and design guidance](../../sdlc/architecture-and-design/README.md)
+alongside the project's design records. Keep routine UI changes in the selected mode.
 
 ## Discover
 
@@ -33,6 +40,9 @@ Mirror. Verifying a deployed journey belongs to Proof.
    the version the project pins.
 3. Reuse an existing component first, then the library's stock component, then
    write a custom one.
+4. When style exploration, component usage, motion, or a UI review needs specialist
+   guidance, consult the [recommended skills](references/recommended-skills.md).
+   Load only relevant installed skills. Craft's procedure is complete without them.
 
 ## Set the direction
 
@@ -43,12 +53,31 @@ Mirror. Verifying a deployed journey belongs to Proof.
    only when a material product or design choice remains unresolved.
    Express the visual character through concrete choices in density, type,
    imagery, or motion grounded in the product and its human design standards.
-   When a design system or an established pattern exists, match it and build.
+   When a design system or an established pattern exists, reuse it directly in
+   the selected mode. Use a supplied project or personal system when appropriate.
 2. When there is no precedent, such as a new app with no system or an interaction
    with no prior art, prototype first and wait for the user's pick. The prototype
    is throwaway. For a new app, define only the tokens the chosen direction needs.
+   If the request excludes prototypes or permits chat only, record unresolved
+   visual choices and planned comparisons without building a prototype.
 3. Check every choice against the [slop catalogue](references/slop.md). A default
    look is not a direction.
+
+## Design handoff
+
+For a new design system, multi-screen flow, or Design planning request, follow the
+[design-engineering workflow](../../sdlc/architecture-and-design/design-engineering.md).
+Save or update the applicable project-level design specification using existing
+document paths, and link it from the project's instruction file. For a chat-only
+request, keep the specification in chat. Small changes reuse the current design;
+Audit and Prototype modes retain their existing output boundaries.
+
+Record the design source, agreed tasks and direction, tokens/components, flows and
+screen states, relevant motion, accessibility checks, and open decisions. Reference
+authoritative theme files rather than duplicating their values. For an authorized
+build, use the handoff during implementation and add actual verification evidence
+afterward. A written specification or approved prototype does not prove the
+production interface works. Design planning ends at the handoff.
 
 ## Build
 
@@ -116,3 +145,5 @@ State what changed, the design intent and how the result serves it, remaining
 human design decisions, the commands run on the final version
 and their results, the target runtime, states and sizes captured with screenshot paths, slop
 rules fixed or left open, removal candidates, and anything unverified.
+When a design specification was created or updated, include its path, design
+status, and the revision and coverage of any executed checks.
