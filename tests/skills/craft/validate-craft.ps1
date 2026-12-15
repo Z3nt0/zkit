@@ -49,6 +49,10 @@ foreach ($group in @('V', 'S', 'C', 'K', 'D')) {
     if (-not ($ids | Where-Object { $_ -like "$group*" })) { throw "Slop catalogue has no $group rules." }
 }
 if (($ids | Sort-Object -Unique).Count -ne $ids.Count) { throw 'Slop rule IDs must be unique.' }
+$companions = Get-Content -LiteralPath (Join-Path $root 'references/recommended-skills.md') -Raw
+foreach ($phrase in @('design-taste-frontend', 'Leonxlnx/taste-skill', 'not for app screens', '.taste-skill/', 'read-only diagnostic')) {
+    if ($companions -cnotmatch [regex]::Escape($phrase)) { throw "Companion reference missing: $phrase" }
+}
 $audit = Get-Content -LiteralPath (Join-Path $root 'references/audit.md') -Raw
 foreach ($phrase in @('P0', 'P3', 'file:line', 'rule ID', 'unverified')) {
     if ($audit -cnotmatch [regex]::Escape($phrase)) { throw "Audit reference missing: $phrase" }

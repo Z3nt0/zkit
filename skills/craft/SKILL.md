@@ -40,8 +40,9 @@ alongside the project's design records. Keep routine UI changes in the selected 
    the version the project pins.
 3. Reuse an existing component first, then the library's stock component, then
    write a custom one.
-4. When style exploration, component usage, motion, or a UI review needs specialist
-   guidance, consult the [recommended skills](references/recommended-skills.md).
+4. When a company or marketing website, style exploration, component usage, motion,
+   or a UI review needs specialist guidance, consult the
+   [recommended skills](references/recommended-skills.md).
    Load only relevant installed skills. Craft's procedure is complete without them.
 
 ## Set the direction

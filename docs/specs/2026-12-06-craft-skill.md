@@ -178,6 +178,30 @@ already exposes it. No external skills or packages were installed. Build, lint,
 and typecheck scripts remain unconfigured. Behavioral integration and any effect
 on UI quality remain unverified until the new scenarios are exercised.
 
+## Taste Skill companion, 2026-12-15
+
+The user requested connecting Craft with Taste Skill
+(`Leonxlnx/taste-skill`, install name `design-taste-frontend`, MIT). It builds
+company and marketing websites in six business kinds, deals palette, type, hero,
+and motion from scripts, and enforces the result with a Chrome checker, a copy
+linter, and a finish gate that also runs as a Claude Code Stop hook. It needs
+Node 22 or later and Chrome, Edge, or Chromium, and writes `assets/`,
+`.taste-skill/`, and `shots/` into the project.
+
+Add it to the companion reference under the same availability-independent model.
+Craft hands a new or redesigned company or marketing website to it when it is
+installed. App screens, dashboards, native, and desktop UI stay with Craft, because
+its dealt direction replaces the product-grounded direction Craft requires. An
+existing project keeps its stack and approved design; a deal does not override
+an approved direction. A web audit may run its copy linter as an extra read-only
+diagnostic and report hits in Craft's audit format. Its kit, photographs, and
+icons are not vendored into zkit, and zkit's installer does not install it.
+
+Accept when the reference lists it with publisher, load condition, and limits;
+Craft's Discover step names website builds as a companion use; and scenarios
+cover the website handoff, app UI staying with Craft, and a read-only audit.
+These are structural checks; the scenarios have not been executed.
+
 ## Project design handoff, 2026-12-14
 
 The user approved producing a project-level design specification for approved

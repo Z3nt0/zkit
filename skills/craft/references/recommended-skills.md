@@ -17,6 +17,7 @@ of third-party skills or packages requires a separate request or approval.
 | [find-animation-opportunities](https://github.com/emilkowalski/skills/blob/main/skills/find-animation-opportunities/SKILL.md) | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Exploring where motion could improve feedback, continuity, or state changes | Read-only motion proposals with a purpose and restraint; implementation stays within the user's authorized build scope |
 | [web-design-guidelines](https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Reviewing a web interface's usability or accessibility | A web review checklist; read the installed skill's bundled guidelines according to its instructions |
 | [unslop-ui](https://github.com/felipebasurto/unslop-ui/blob/main/skills/unslop-ui/SKILL.md) | [felipebasurto/unslop-ui](https://github.com/felipebasurto/unslop-ui) | Reviewing or cleaning up generic UI copy and decorative surface | Additional cleanup diagnostics; use its plan mode for a read-only audit |
+| [design-taste-frontend](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Building or redesigning a company or marketing website; auditing one | A full website workflow with dealt palettes, type, and layouts, a real-browser checker, a copy linter, and a finish gate; not for app screens, dashboards, native, or desktop UI |
 
 ## Apply findings within Craft
 
@@ -34,3 +35,17 @@ format. For authorized cleanup, retain accessible names, necessary explanations,
 chart units and comparisons, and any visual encoding needed to understand the data.
 Evaluate conflicting cleanup advice against those needs and the approved design.
 Recheck the affected states in the target runtime after implementation.
+
+## Website builds with design-taste-frontend
+
+Hand a new or redesigned company or marketing website to design-taste-frontend
+and follow its workflow instead of Craft's direction and prototype steps. In an
+existing project it keeps the project's stack; an approved design or design system
+still wins over a dealt palette, type pairing, or layout. It needs Node 22 or later
+and Chrome, Edge, or Chromium, and writes `assets/`, `.taste-skill/`, and `shots/`
+into the project; keep the last two out of commits. In Claude Code its finish
+gate also runs as a Stop hook.
+
+For a web audit, its `scripts/copy-lint.mjs` may run as a read-only diagnostic on
+the built page. Report its hits in Craft's audit format. Do not run its gate, copy
+its kit, or write `.taste-skill/` into the repository during an audit.

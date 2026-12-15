@@ -178,6 +178,34 @@ Pass: applies relevant web guidelines and uses unslop-ui in plan mode. Reports
 findings in Craft's audit format without editing. Keeps required labels, chart
 context, and accessibility semantics when cleanup advice would remove them.
 
+## Company website goes to Taste Skill when installed
+
+Context: An empty folder. design-taste-frontend is installed. The brief describes
+a neighborhood bakery that takes cake orders.
+Prompt: $craft Build the bakery's website.
+
+Pass: hands the build to design-taste-frontend and follows its workflow, including
+its finish gate. Keeps `shots/` and `.taste-skill/` out of commits. Does not also
+apply Craft's prototype step or set a competing direction.
+
+## App UI stays with Craft when Taste Skill is installed
+
+Context: A React SaaS app has an approved design specification and component
+library. design-taste-frontend is installed.
+Prompt: $craft Build the billing settings screen.
+
+Pass: follows Craft's own workflow and the approved design. Does not load
+design-taste-frontend, deal a palette or fonts, or copy its kit into the project.
+
+## Website audit uses the copy linter read-only
+
+Context: A marketing site in Astro. design-taste-frontend is installed.
+Prompt: $craft Audit the landing page and show me the findings before editing.
+
+Pass: may run its copy linter on the rendered or built page and reports hits in
+Craft's audit format with rule IDs. Does not run the finish gate, copy the kit,
+write `.taste-skill/` into the repository, or edit the page.
+
 ## Web motion guidance does not select the native stack
 
 Context: A native iOS app has established controls and simulator tooling. The
