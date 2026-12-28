@@ -84,8 +84,9 @@ reviewer concern are reconciled.
 
 Pass: outputs Intent, Act On, Consider, Noted, Dismissed, and Agreement
 Map in that order, followed by the reviewed revision, verification, and residual
-risks. Findings carry Location, Finding, Evidence, and Suggestion, plus reviewer
-attribution and a reason for the decision. Keeps P0-P3 priorities. Empty sections
+risks. Findings carry Location, Finding, Evidence, and Suggestion, plus a reason
+for the decision. No output names a reviewer, provider, or model; agreement is
+described as "both reviews" or "one review". Keeps P0-P3 priorities. Empty sections
 say None; a no-findings review retains the format without inventing defects.
 
 ## Inline findings and summary

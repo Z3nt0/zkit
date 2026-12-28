@@ -28,4 +28,9 @@ foreach ($field in @('Location', 'Finding', 'Evidence', 'Suggestion', 'Decision'
   if ($format -notmatch "(?m)^\*\*$field\:\*\* ") { throw "Review format is missing finding field: $field" }
 }
 if ($format -match '(?m)^\*\*Reviewers:\*\*') { throw 'Inline finding fields must not include reviewer attribution.' }
+$contract = Get-Content -LiteralPath (Join-Path $root 'references\review-contract.md') -Raw
+foreach ($document in @(@{ Name = 'SKILL.md'; Text = $skill }, @{ Name = 'review-contract.md'; Text = $contract }, @{ Name = 'review-format.md'; Text = $format })) {
+  if ($document.Text -match '(?i)\battribution\b') { throw "$($document.Name) must not ask for reviewer attribution in any output." }
+}
+if ($format -notmatch 'names a reviewer, provider, or model') { throw 'Review format must forbid naming reviewers, providers, or models in every output.' }
 Write-Output 'challenge structure valid'

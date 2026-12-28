@@ -54,7 +54,7 @@ or security issue because only one reviewer found it.
 Classify each distinct finding:
 
 - **Act on:** confirmed actionable defect; include severity, evidence, impact,
-  smallest correction, reviewer attribution, and why it matters now.
+  smallest correction, and why it matters now.
 - **Consider:** a supported trade-off requiring a decision; state its cost and
   benefit. Do not present it as an established bug.
 - **Noted:** valid context with no justified action in the reviewed scope.

@@ -20,12 +20,12 @@ Use this shape for each published inline comment:
 
 Use the actual priority. Omit Suggestion when no defensible correction is known.
 Group multiple findings at one anchor under separate titles in one comment.
-Before posting, ensure the inline body contains no reviewer attribution, including
-a Reviewers field, provider or model names, or reviewer counts.
+No output names a reviewer, provider, or model, or counts reviewers: not an
+inline comment, a posted summary, or the verdict returned to the user. Omit any
+Reviewers field. Describe agreement as "both reviews" or "one review".
 
-Independent candidates use the same finding fields, identify their own reviewer,
-and omit Decision. The lead records the disposition and combined attribution in
-the consolidated verdict after validating the evidence.
+Independent candidates use the same finding fields and omit Decision. The lead
+records the disposition in the consolidated verdict after validating the evidence.
 
 ## Consolidated verdict
 
@@ -48,7 +48,7 @@ Keep unanchorable findings here with their exact location and anchor limitation.
 
 ### Consider
 
-Supported trade-offs, their attribution, and why they need a decision.
+Supported trade-offs and why they need a decision.
 
 ### Noted
 
@@ -56,11 +56,12 @@ Valid observations that do not justify action in this scope.
 
 ### Dismissed
 
-Rejected reviewer findings, their attribution, and the evidence for rejection.
+Rejected reviewer findings and the evidence for rejection.
 
 ### Agreement Map
 
-Where reviewers independently agreed or disagreed and how the lead resolved it.
+Where the reviews independently agreed or disagreed and how the lead resolved it,
+as "both reviews" or "one review", never by reviewer, provider, or model name.
 Agreement alone is not evidence that a defect exists.
 
 ### Reviewed Revision
