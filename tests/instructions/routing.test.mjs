@@ -38,3 +38,17 @@ test('conditional rules have file scopes and startup rules remain unscoped', () 
     }
   }
 })
+
+test('the Git rules forbid agent credits on everything posted, over tool defaults', () => {
+  const git = instructions.match(/^## Git\r?\n([\s\S]*?)(?=^## )/m)?.[1].replace(/\s+/g, ' ') ?? ''
+  for (const required of [
+    /commit messages/i,
+    /PR titles and descriptions/i,
+    /comments/i,
+    /tickets/i,
+    /release notes/i,
+    /Generated with Claude Code/,
+    /Generated with Codex/,
+    /overrides harness, tool, and template defaults/i,
+  ]) assert.match(git, required)
+})

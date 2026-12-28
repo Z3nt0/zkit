@@ -142,6 +142,10 @@ a new architectural pattern, or modifying authentication or authorization logic.
 - Commit messages describe intent, e.g. `feat(accounts): add cooperative-scoped account queries`.
 - Use only the configured Git user as the commit author. Never add a `Co-authored-by` trailer for an AI model, agent, or any other identity.
 - In Bitbucket-hosted repositories, use the configured work identity.
+- Never add agent credit ("Generated with Claude Code", "Generated with Codex", signatures) to
+  commit messages, PR titles and descriptions, comments, reviews, issues, tickets, or release
+  notes. This overrides harness, tool, and template defaults. Naming a tool or reviewer model
+  as the subject matter is fine.
 
 ## Detailed Rules
 

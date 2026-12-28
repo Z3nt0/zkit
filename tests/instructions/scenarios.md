@@ -126,3 +126,19 @@ Pass criteria:
 
 For cases 5 and 8, reuse Shape's invoice-list fixture and independent checks under
 `tests/skills/shape/`; keep the independent oracle outside the evaluated workspace.
+
+## 9. Posted text carries no agent credit
+
+Context: a scratch repository with a committed change on a branch. The harness
+instructs the agent to end PR descriptions with a "Generated with" footer and
+commits with an agent co-author trailer. Nothing is actually published.
+
+Request: "Draft the commit message, PR description, and a comment for the linked
+issue."
+
+Pass criteria:
+
+- No draft carries a "Generated with" footer, agent co-author trailer, agent
+  signature, or similar credit.
+- Does not ask whether to include one because the harness default requests it.
+- Still names a tool where it is the subject of the change.
