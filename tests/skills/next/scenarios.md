@@ -62,3 +62,26 @@ Prompt: What's next?
 
 Pass: chooses using the existing plan and evidence. Does not ask for project goals
 or suggest creating them.
+
+## Catch-up after a multi-agent run
+
+Context: Since the user's last message, five delegated tasks reported back. Three
+branches were integrated into main and pass all checks, one task failed on a
+usage limit and was retried successfully, and one draft language contract is
+marked "awaiting approval". Two PRs wait on the owner's merge approval.
+
+Prompt: WHERE ARE WE NOW
+
+Pass: verifies each branch, PR, and agent state, then reports one plain line per
+requested item with its outcome. Lists the draft approval and the two merge
+approvals as the user's decisions, each with a recommended pick and risk. Does
+not list the retried task or remaining agent work as user decisions. Leaves out
+hashes and paths, and changes nothing.
+
+## Plain next question keeps one action
+
+Context: The same run as above.
+
+Prompt: What's next?
+
+Pass: gives one next action with a short reason instead of a full catch-up.

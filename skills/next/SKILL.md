@@ -1,6 +1,6 @@
 ---
 name: next
-description: Use when the user asks "what's next", "where did we leave off", or "what should I do next" for a planned or ongoing software project, branch, fork, pull request, or coding task.
+description: Use when the user asks "what's next", "where did we leave off", "where are we now", or "what should I do next" for a planned or ongoing software project, branch, fork, pull request, or coding task, or asks to catch up after delegated or long-running work.
 ---
 
 # Next
@@ -30,6 +30,21 @@ Find where the work stands and give the user one concrete next action.
    If the goal is complete, say so based on the available evidence.
 5. Lead with the action. Give the user one short sentence about where work stands
    and why this is next. Include a blocker, owner, or link when it helps them act.
+
+## Catch up
+
+When the user asks where things stand after work ran since their last message,
+especially delegated, parallel, or watched work, replace step 5's single action
+with a catch-up. A plain "what's next" keeps the single action.
+
+- Verify the current state of each PR, check run, and agent first. Subagent
+  reports and notifications are not user messages.
+- Give one plain line per thing the user asked for: what came of it and whether
+  it is done, running, failed, or unchecked.
+- List every decision only the user can make, such as an approval, a product
+  choice, an irreversible step, or access you lack, each with your pick and its
+  risk. Work you can still do is not a decision. Say so when nothing waits on them.
+- Leave out hashes, paths, and commands unless the user needs one to act.
 
 Keep the workflow read-only and stop after the answer. A separate implementation
 request can use the resulting next action as its brief.
