@@ -47,7 +47,7 @@ if [[ -n $repo ]]; then
     fi
     destination="$(cd -- "$repo" && pwd -P)/.claude"
 else
-    destination="${HOME:?HOME must be set}/.claude"
+    destination="${CLAUDE_CONFIG_DIR:-${HOME:?HOME must be set}/.claude}"
 fi
 target_rules="$destination/rules"
 

@@ -364,8 +364,9 @@ npm pack --dry-run
 ```
 
 From a source checkout, these helpers copy the shared instructions and rules
-into Claude Code’s user directory. They also support copying into a specific
-project’s `.claude/` directory.
+into Claude Code’s user directory: `CLAUDE_CONFIG_DIR` when it is set, otherwise
+`~/.claude`. They also support copying into a specific project’s `.claude/`
+directory.
 
 | Platform | Sync from the checkout | Project target | Read-only check |
 | --- | --- | --- | --- |

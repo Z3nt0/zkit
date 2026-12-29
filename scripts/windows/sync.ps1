@@ -1,7 +1,8 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-  Copies AGENTS.md and rules/ into the locations Claude Code reads.
+  Copies AGENTS.md and rules/ into the locations Claude Code reads: CLAUDE_CONFIG_DIR
+  when it is set, otherwise ~/.claude.
 .DESCRIPTION
   Copies rather than symlinks: Cowork desktop sessions skip a symlinked
   ~/.claude/CLAUDE.md. Because it copies, the destination goes stale whenever this
@@ -31,6 +32,8 @@ $srcRules = Join-Path $src 'rules'
 if ($Repo) {
     if (-not (Test-Path -LiteralPath $Repo)) { throw "Repo not found: $Repo" }
     $destDir = Join-Path $Repo '.claude'
+} elseif ($env:CLAUDE_CONFIG_DIR) {
+    $destDir = [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR)
 } else {
     $destDir = Join-Path $env:USERPROFILE '.claude'
 }
