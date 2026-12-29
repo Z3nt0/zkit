@@ -17,6 +17,11 @@ and skills can read. Draft first; write only after the user approves the draft.
    criteria, ordered current priorities, explicit non-goals, and constraints.
    Mark each goal drawn from evidence rather than the user's words as inferred,
    with its source. Drop sections with no content instead of leaving empty headings.
+   Give each priority a verification bar: the observable evidence that shows it
+   is met, such as a command, test suite, metric with a threshold, or review.
+   Name an existing check when the project has one; mark a bar no check enforces
+   yet as not yet automated. Never invent a threshold: ask for it or mark it
+   inferred. Give distinct subsystems their own bars.
 3. **Close material gaps.** Ask one question at a time, only for what evidence
    cannot answer. Start with the gap that most changes the priorities or
    non-goals. Reuse answers and corrections from the conversation.

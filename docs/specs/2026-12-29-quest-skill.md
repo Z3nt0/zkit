@@ -27,6 +27,13 @@ later session could find them.
 - The document holds purpose and primary users, measurable success criteria,
   ordered current priorities, explicit non-goals, constraints, and a last-reviewed
   date. Drop sections with no content rather than writing empty headings.
+- Each priority has a verification bar: the observable evidence that shows it is
+  met, such as a command, test suite, metric with a threshold, or review. Reuse
+  checks the project already has and name them. Mark a bar that no check enforces
+  yet as not yet automated. Never invent a threshold; ask for it or mark it
+  inferred. A project with distinct subsystems gets bars per subsystem. This
+  follows poteto's description of project goals as priority order plus
+  verification bars, added on 2026-12-29.
 - Write only after the user approves the draft. For an update, show what changes
   against the current goals and preserve confirmed goals the user did not change.
   Record why a priority or non-goal was superseded when the user gives a reason.
@@ -67,6 +74,9 @@ later session could find them.
    skills.
 7. The skill is listed in the README, included in the npm package, and distributed
    by the existing installer without installer changes.
+8. Every drafted priority has a verification bar that names an existing check
+   when one exists, marks a missing check as not yet automated, and invents no
+   threshold.
 
 ## Implementation and verification
 

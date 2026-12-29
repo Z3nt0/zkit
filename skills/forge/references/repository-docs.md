@@ -32,7 +32,8 @@ constraints, terminology, and domain rules. Link to project documents instead of
 copying them wholesale. Never duplicate global engineering instructions.
 
 `docs/project-goals.md` records the agreed goal and users, success criteria,
-priorities, MVP exclusions as non-goals, and constraints, with a last-reviewed
+priorities with the scaffold's checks as their verification bars, MVP exclusions
+as non-goals, and constraints, with a last-reviewed
 date. Link it from `AGENTS.md` so later sessions can check scope against it.
 
 Document the approved architecture, ownership and dependency boundaries, local

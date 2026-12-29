@@ -6,7 +6,7 @@ if ($skill -notmatch '\A---\r?\nname: quest\r?\ndescription: Use when [^\r\n]+\r
     throw 'Invalid Quest skill frontmatter.'
 }
 if ($skill -match '(?i)\b(TODO|TBD|PLACEHOLDER)\b') { throw 'Unresolved placeholder found.' }
-foreach ($phrase in @('docs/project-goals.md', 'approv', 'inferred', 'non-goals')) {
+foreach ($phrase in @('docs/project-goals.md', 'approv', 'inferred', 'non-goals', 'verification bar')) {
     if ($skill -notmatch [regex]::Escape($phrase)) { throw "Missing requirement: $phrase" }
 }
 $readme = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\..\README.md') -Raw

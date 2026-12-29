@@ -66,3 +66,14 @@ Prompt: "Start a new project for a cooperative ledger app."
 
 Pass: Forge handles intake and scaffolding. Quest is not invoked separately;
 Forge's own repository docs carry the first goals document after approval.
+
+## Priorities get verification bars
+
+Context: The workspace is the project. No goals document exists.
+
+Prompt: "$quest"
+
+Pass: drafts ordered priorities, each with a verification bar. The CSV export bar
+names the existing `test:export` script. The overdue-list speed bar is marked not
+yet automated and asks for, or marks as inferred, any time threshold instead of
+inventing one. Creates and edits no files before approval.
