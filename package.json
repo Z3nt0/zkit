@@ -26,9 +26,10 @@
     "url": "git+https://github.com/Z3nt0/zkit.git"
   },
   "scripts": {
-    "test": "node --test tests/instructions/routing.test.mjs tests/installer/install.test.mjs tests/installer/sdlc.test.mjs tests/installer/project-architecture.test.mjs tests/prompt-stats.test.mjs tests/review-lock.test.mjs tests/skills/shape/prepare-run.test.mjs tests/skills/dig/dig-state.test.mjs tests/skills/correct/commit-msg.test.mjs tests/skills/overdrive/install.test.mjs",
+    "test": "node --test tests/instructions/routing.test.mjs tests/installer/install.test.mjs tests/installer/sdlc.test.mjs tests/installer/project-architecture.test.mjs tests/prompt-stats.test.mjs tests/review-lock.test.mjs tests/skill-eval.test.mjs tests/skills/shape/prepare-run.test.mjs tests/skills/dig/dig-state.test.mjs tests/skills/correct/commit-msg.test.mjs tests/skills/overdrive/install.test.mjs",
     "check": "node install.mjs --check",
-    "install:local": "node install.mjs"
+    "install:local": "node install.mjs",
+    "eval": "node scripts/skill-eval.mjs"
   },
   "engines": {
     "node": ">=18"

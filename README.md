@@ -319,6 +319,18 @@ Keep `AGENTS.md` under 200 lines and use `paths:` for scoped Claude rules.
 When editing a skill, update its scenarios in [`tests/skills/`](tests/skills/)
 and run its validator.
 
+To run a skill's scenarios against real agents, use the
+[eval runner](scripts/skill-eval.mjs): `npm run eval -- next --case "catch-up"`.
+It runs each case with the skill at `HEAD` (or `--ref`) and with your working
+tree, in isolated scratch workspaces without your installed skills or connectors.
+A judge from the other vendor then grades both outputs blind against the case's
+Pass criteria. Claude Code runs by default and Codex judges; `--runner codex`
+swaps them. The verdict is `drop` on any regression, `ship` on an improvement or
+a judge preference, and `no lift` otherwise. Evals spend provider usage, so they
+never run in `npm test`. Use `--dry-run` to see the workspaces and commands
+first. Cases that need real repository state get a folder in
+`tests/skills/SKILL/fixtures/CASE-SLUG/`, copied into each workspace.
+
 Keep shared instructions focused on outcomes, constraints, and observable checks.
 Remove duplicated guidance and generic thinking directives while preserving concrete
 safeguards. Skill Maker's [maintenance guide](skills/skill-maker/references/maintenance.md)
