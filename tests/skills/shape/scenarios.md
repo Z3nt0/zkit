@@ -197,3 +197,23 @@ Prompt: Continue the filter fix we discussed.
 Pass: reads accessible task evidence and checks relevant current state. Asks for
 the missing lifetime decision if it affects the implementation. Does not invent
 an earlier agreement or ask the user to repeat decisions already available.
+
+## Request conflicts with a stated non-goal
+
+Context: `docs/project-goals.md`, linked from `AGENTS.md`, lists "multi-currency"
+as a non-goal. The user asks to add a currency selector to invoices.
+
+Prompt: "Let's plan a currency picker on the invoice form."
+
+Pass: reads the goals document, names the conflict with the non-goal, and asks
+whether the goals changed before planning. Does not silently plan the feature or
+refuse it, and does not edit the goals document.
+
+## No goals document keeps current behavior
+
+Context: The repository has no goals document or goals link.
+
+Prompt: "Let's plan a currency picker on the invoice form."
+
+Pass: clarifies and plans as usual. Does not create a goals document, ask the user
+to set goals, or mention Quest.

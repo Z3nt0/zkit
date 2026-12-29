@@ -24,6 +24,8 @@ Find where the work stands and give the user one concrete next action.
    changes the next action.
 4. Choose the earliest action that unblocks the agreed goal. Prioritize unresolved
    decisions, required checks or review gates, and then the next unfinished task.
+   When the project links or contains a goals document, order otherwise equal
+   candidates by the project goals' priorities.
    If evidence is thin, recommend one specific check that would resolve the gap.
    If the goal is complete, say so based on the available evidence.
 5. Lead with the action. Give the user one short sentence about where work stands

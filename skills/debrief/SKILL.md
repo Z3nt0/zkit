@@ -18,7 +18,9 @@ requested, carrying existing scope and approvals forward.
    actions, corrections, and verification results. Look for useful practices,
    avoidable rework, missing checks, hard-to-find information, instruction gaps,
    and wasteful tool or context use. Distinguish changed requirements from agent
-   mistakes and observed results from inferred causes. Use prompt stats to guide
+   mistakes and observed results from inferred causes. When the project links or
+   contains a goals document, note where the work advanced or contradicted the
+   project goals. Use prompt stats to guide
    retrieval; counts cannot establish intent or recurrence. Exclude automatic
    messages when counting user requests.
 3. **Keep durable lessons.** Retain what would change a future run and merge

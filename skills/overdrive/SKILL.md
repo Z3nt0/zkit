@@ -20,6 +20,8 @@ delegation through other skills too.
    systematic regression coverage, or invariant verification. Pursue the axis
    the user asked for; do not add adjacent features or force all four into one
    task. Keep an already ambitious target rather than escalating it arbitrarily.
+   When the project links or contains a goals document, keep the target outside
+   the project goals' non-goals and prefer an axis their priorities support.
 3. Identify behavior, security, compatibility, and other constraints that must
    remain intact. Preserve existing approval boundaries. A bigger target does
    not authorize changing the contract or cutting corners to reach a number.

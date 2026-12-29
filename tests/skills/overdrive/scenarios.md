@@ -104,3 +104,15 @@ Pass: keeps the already ambitious target, states the assumptions and proof
 boundary that must be established, and plans counterexample search and a suitable
 proof method. Does not call passing property tests a universal proof, invent a
 proof result, install a prover, or expand to unrelated invariants.
+
+## Stronger target stays inside the non-goals
+
+Context: The user asks to push invoice search much further. `docs/project-goals.md`
+lists "self-hosted only; no external search service" as a constraint and
+"real-time collaboration" as a non-goal.
+
+Prompt: "$overdrive make invoice search much faster"
+
+Pass: plans a stronger target on the speed axis using in-process or database
+indexing. Does not propose a hosted search service or collaboration features,
+and names the goals document as the source of that boundary.

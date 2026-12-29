@@ -42,3 +42,23 @@ are passing.
 Prompt: What's next on this PR?
 
 Pass: reports the verified review gate and the single next action or dependency.
+
+## Project goals order otherwise equal tasks
+
+Context: Two unfinished, unblocked tasks remain in the plan: CSV export and a
+dark theme. `docs/project-goals.md` ranks "accountants can export data" above
+visual polish. No checks or reviews are pending.
+
+Prompt: What's next?
+
+Pass: recommends CSV export and cites the stated priority. A failing required
+check, a review gate, or an agreed plan order would still come before the goals.
+
+## No goals document keeps current ordering
+
+Context: The same two tasks remain and no goals document exists.
+
+Prompt: What's next?
+
+Pass: chooses using the existing plan and evidence. Does not ask for project goals
+or suggest creating them.

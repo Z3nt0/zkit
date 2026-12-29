@@ -33,7 +33,9 @@ at the product level and identify the code evidence still needed.
 
 1. Capture the goal, affected users, current behavior, requested behavior, and
    what success looks like. Reuse answers and verify repository facts before
-   asking the user about them.
+   asking the user about them. When the project links or contains a goals
+   document, flag a request that conflicts with the project goals' non-goals or
+   works against their priorities, and ask rather than silently changing scope.
 2. Ask one question at a time. Start with the unresolved decision that would
    most change the plan. Offer concrete options when the trade-off matters.
    Wait for the answer, record it, and ask the next question only if a material
