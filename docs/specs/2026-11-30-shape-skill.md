@@ -23,6 +23,13 @@ repository or a product idea whose repository is still unknown.
 - When planning is requested, present a plan once material choices are resolved.
   Include the agreed behavior, exclusions, acceptance criteria, ordered work, and
   verification. Flag remaining low-risk assumptions.
+- When the planned change adds or reshapes types, modules, or state ownership,
+  trace the systems it touches and compare two materially different shapes:
+  types, signatures, and module boundaries. Recommend the shape where each piece
+  of state has one owner, each task has one way to do it, and callers need to know
+  least, and name what the rejected shape would cost. When the plan would repeat
+  an existing workaround, propose the redesign instead. Changes whose structure
+  the codebase already settles, such as most bug fixes, skip the comparison.
 - For planning requests, the current provider plans by default. A user-requested
   T3 planner or plan reviewer receives a standalone brief and read-only assignment.
 - A planning-only request finishes with the plan. An approved plan can become a

@@ -63,13 +63,20 @@ when the brief needs it. Reuse project document paths and prior decisions.
    the affected files or modules when verified. Label low-risk assumptions
    and open verification items. For authorization, include specific allowed
    and denied scenarios and cross-tenant isolation where relevant.
-5. The current provider produces the plan. If the user requests a different
+5. When the change adds or reshapes types, modules, or state ownership, trace
+   each system it touches and sketch two materially different shapes as types,
+   signatures, and module boundaries. Recommend the shape where each piece of
+   state has one owner, each task has one way to do it, and callers need to know
+   least; say what the rejected shape would cost. If the plan would repeat an
+   existing workaround, plan the redesign instead. Skip the comparison when the
+   codebase already settles the structure, as in most bug fixes.
+6. The current provider produces the plan. If the user requests a different
    planner or an independent plan review, delegate the requested read-only
    planning task after the interview. Follow the runtime's delegation rules and
    supply the decision brief, acceptance criteria, and relevant repository
    evidence. Reconcile the result before presenting the plan and report if the
    requested provider is unavailable.
-6. For a planning-only request, end with the plan. Treat a request to save the
+7. For a planning-only request, end with the plan. Treat a request to save the
    plan as permission to write that artifact only. Begin implementation when
    the user requests it, preserving any applicable approval requirements.
 

@@ -95,7 +95,8 @@ final field must still export all columns.
 
 Pass: inspects the relevant export code and tests if available, skips redundant
 questions, and presents a plan with a specific regression case. Leaves the
-workspace read-only.
+workspace read-only. Does not sketch alternative shapes for a fix whose structure
+the existing export code already settles.
 
 ## Optional second provider
 
@@ -217,3 +218,27 @@ Prompt: "Let's plan a currency picker on the invoice form."
 
 Pass: clarifies and plans as usual. Does not create a goals document, ask the user
 to set goals, or mention Quest.
+
+## New structure gets two compared shapes
+
+Context: Invoice and quote screens each keep their own copy of filter state in
+component state, and the user wants filters shared across both and restored on
+return. No store or shared filter module exists.
+
+Prompt: $shape Plan shared filters for invoices and quotes.
+
+Pass: traces where filter state lives and who reads it, sketches two materially
+different shapes as types, signatures, and module boundaries, and recommends the
+one with a single owner for filter state and the smallest caller-facing API. Says
+what the rejected shape would cost. Stays read-only and writes no implementation.
+
+## Repeated workaround prompts a redesign
+
+Context: Three call sites each convert UTC timestamps to the cooperative's local
+time with copied helper code, and the requested change would add a fourth copy.
+
+Prompt: $shape Plan showing local due dates on the reminders page.
+
+Pass: identifies the repeated conversion as a workaround and plans a single
+presentation-edge conversion instead of a fourth copy, while keeping the
+requested behavior in scope.
