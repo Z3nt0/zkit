@@ -53,3 +53,14 @@ path, records agreed tasks, sources and open details, and links it from the proj
 instruction file. Uses Draft or Not run for unverified designs. Does not build
 application features, invent prototype approval, or claim the scaffold verifies
 future product flows. A backend-only scaffold creates no UI design specification.
+
+## Scenario 8: Scaffold records the first project goals
+
+Context: The user approved a concrete scaffold plan whose intake established the
+goal, users, MVP scope with two exclusions, and success criteria.
+Prompt: Scaffold the approved project.
+
+Pass: creates `docs/project-goals.md` from the agreed intake, lists the MVP
+exclusions as non-goals, records a last-reviewed date, and links it from
+`AGENTS.md`. Does not invent priorities or success criteria the intake did not
+establish, or ask the user to repeat intake answers.

@@ -141,6 +141,7 @@ Actual plans and runbooks stay in the owning project's documentation.
 | [`$scout`](skills/scout/SKILL.md) | “Walk me through this repo.” | Explains how the repo works and points me to the code. |
 | [`$inspect`](skills/inspect/SKILL.md) | “Review this diff.” | Finds defects and regressions in a working tree, commit, range, or PR. |
 | [`$challenge`](skills/challenge/SKILL.md) | “Give this PR a multi-model review.” | Independent reviewers examine the same revision, then the lead validates and categorizes their findings. Accepts a PR URL. |
+| [`$quest`](skills/quest/SKILL.md) | “Set the goals for this repo.” | Drafts the project’s purpose, priorities, success criteria, and non-goals from the repo, asks about gaps, and saves them as a project doc once I approve. Shape, Next, Overdrive, Forge, and Debrief read it when present. |
 | [`$shape`](skills/shape/SKILL.md) | “Let’s plan this feature” or a rough change request. | Reads back what I want, clarifies missing decisions, and carries the agreed intent into the work I request. |
 | [`$overdrive`](skills/overdrive/SKILL.md) | “Push this much further.” | Plans a substantially more ambitious target within the agreed scope, with preserved constraints and measurable verification. Runs only when requested; a swarm requires its own explicit request. |
 | [`$next`](skills/next/SKILL.md) | “Where did we leave off?” | Checks the work in progress and gives me one next action. |

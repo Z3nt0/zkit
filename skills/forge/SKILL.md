@@ -47,7 +47,7 @@ Work in intake and planning mode until the user approves a concrete scaffold pla
    cannot be verified. Keep credentials and shared infrastructure outside the
    scaffold unless specifically authorized.
 8. Follow [repository-docs.md](references/repository-docs.md). Keep repository
-   `AGENTS.md` project-specific.
+   `AGENTS.md` project-specific. Record the agreed intake as the project goals.
    When the scaffold has a deployment target, use the
    [deployment guide](../../sdlc/deployment/README.md) to establish the applicable
    release and recovery runbook. Documenting a target does not authorize deployment.

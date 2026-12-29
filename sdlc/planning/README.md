@@ -27,7 +27,8 @@ verification, and material unknowns. Progress distinguishes implemented work fro
 verified work. Completion of planning is not completion of implementation.
 
 Use [Shape](../../skills/shape/SKILL.md) for planning and clarification,
-[Next](../../skills/next/SKILL.md) for a read-only next action, and
+[Next](../../skills/next/SKILL.md) for a read-only next action,
+[Quest](../../skills/quest/SKILL.md) for the project's lasting goals, and
 [Dig](../../skills/dig/SKILL.md) when research is requested. A research or review
 requirement does not itself authorize additional agents.
 
