@@ -151,6 +151,7 @@ Actual plans and runbooks stay in the owning project's documentation.
 | [`$craft`](skills/craft/SKILL.md) | “Build a sales dashboard” or “This screen looks AI-generated, unslop it.” | Builds, prototypes, and audits web, native mobile, and desktop UI, then exercises and inspects it in the target runtime. |
 | [`$mirror`](skills/mirror/SKILL.md) | “Copy the orders page UI to the invoices page.” | Copies a page’s look to another page, or keeps a UI looking the same through a migration, and proves it with screenshot diffs. |
 | [`$proof`](skills/proof/SKILL.md) | “Verify this ticket on staging and capture screenshots.” | Confirms the deployed change, exercises user journeys, and captures evidence for QA, Jira handoffs, and releases. Also plans pilots and UAT. |
+| [`$bard`](skills/bard/SKILL.md) | “Draft a LinkedIn post for my new blog” or “sound more like me.” | Writes posts, captions, bios, and replies in my voice from facts I supplied, strips AI tells, and shows the draft before anything is posted. |
 | [`$dig`](skills/dig/SKILL.md) | “Dig into this, I don’t know where to start.” | Splits the question into sub-topics, researches them in parallel agents, fact-checks the claims, and answers in chat without citations. |
 | [`$skill-maker`](skills/skill-maker/SKILL.md) | “What tasks from my recent sessions should be skills?” | Finds repeat workflows in recent or selected history, then recommends an existing skill, a refinement, or a new skill with the context it would need. |
 
